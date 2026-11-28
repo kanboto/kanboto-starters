@@ -45,19 +45,28 @@ const fields = computed(() => props.block.props)
       </div>
       <div
         v-if="link(fields, 'primary') || link(fields, 'secondary')"
-        :class="cn('flex shrink-0 flex-wrap gap-3', variant === 'centered' && 'justify-center')"
+        :class="cn('flex shrink-0 flex-col gap-3', variant === 'centered' && 'items-center')"
       >
-        <KbAction
-          :link="link(fields, 'primary')"
-          field="primary"
-          size="lg"
-        />
-        <KbAction
-          :link="link(fields, 'secondary')"
-          field="secondary"
-          variant="outline"
-          size="lg"
-        />
+        <div :class="cn('flex flex-wrap gap-3', variant === 'centered' && 'justify-center')">
+          <KbAction
+            :link="link(fields, 'primary')"
+            field="primary"
+            size="lg"
+          />
+          <KbAction
+            :link="link(fields, 'secondary')"
+            field="secondary"
+            variant="outline"
+            size="lg"
+          />
+        </div>
+        <p
+          v-if="text(fields, 'note')"
+          data-kb-field="note"
+          class="text-sm text-muted-foreground"
+        >
+          {{ text(fields, 'note') }}
+        </p>
       </div>
     </div>
   </KbSection>

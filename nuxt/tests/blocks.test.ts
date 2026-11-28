@@ -237,3 +237,59 @@ describe('a page without a hero', () => {
     expect(html).toMatch(/<h2[^>]*>Get in touch<\/h2>/)
   })
 })
+
+describe('the options of a block', () => {
+  const block = (type: string, extra: Record<string, unknown>) => ({ id: `${type}-options`, type, ...extra })
+
+  it('frames an image on its focus and veils a background as asked', async () => {
+    const html = await render({ blocks: [block('hero', {
+      variant: 'media-right',
+      settings: { veil: 'light' },
+      options: { secondary: 'link' },
+      props: {
+        title: 'A title',
+        secondary: { label: 'Read more', href: '/more' },
+        image: { src: 'https://example.com/a.jpg', alt: 'A', focus: 'top' },
+        background: { src: 'https://example.com/b.jpg' },
+      },
+    })] })
+    expect(html).toContain('object-top')
+    expect(html).toContain('bg-background/65')
+    expect(html).toMatch(/data-kb-field="secondary"[^>]*>(?:(?!<\/a>).)*Read more/s)
+    expect(html).not.toMatch(/border border-border bg-background[^"]*"[^>]*data-kb-field="secondary"/)
+  })
+
+  it('numbers the points, links them, and keeps a bare icon', async () => {
+    const points = [{ icon: 'check', title: 'One', link: { label: 'More', href: '/one' } }, { icon: 'star', title: 'Two' }]
+    const numbered = await render({ blocks: [block('features', { options: { marker: 'number' }, props: { items: points } })] })
+    expect(numbered).not.toContain('data-kb-field="icon"')
+    expect(count(numbered, /data-kb-field="link"/g)).toBe(1)
+    const bare = await render({ blocks: [block('features', { options: { marker: 'none' }, props: { items: points } })] })
+    expect(bare).not.toContain('data-kb-field="icon"')
+    expect(await render({ blocks: [block('features', { props: { items: points } })] })).toContain('data-kb-field="icon"')
+  })
+
+  it('opens the first question, and reads the columns of a table written on one line', async () => {
+    const faq = await render({ blocks: [block('faq', { options: { open: 'first', marker: 'plus' }, props: {
+      items: [{ question: 'Why?', answer: 'Because.' }, { question: 'How?', answer: 'So.' }],
+      contact: { label: 'Ask us', href: '/contact' },
+    } })] })
+    expect(count(faq, /<details[^>]* open/g)).toBe(1)
+    expect(faq).toContain('data-kb-field="contact"')
+    const table = await render({ blocks: [block('table', { options: { head: 'tinted' }, props: { columns: 'Date | Product | Lot', rows: 'Monday | Milk | L1' } })] })
+    expect(count(table, /scope="col"/g)).toBe(3)
+  })
+
+  it('shows the unit of a figure, a note under the offers and the action of an empty state', async () => {
+    const html = await render({ blocks: [
+      block('stats', { options: { columns: '3', size: 'xlarge' }, props: { items: [{ value: '12', unit: 'min', label: 'Saved', featured: true }], source: 'Survey, 2026' } }),
+      { ...block('pricing', { props: { items: [{ name: 'Pro', price: '20', featured: true, badge: 'Most chosen' }], note: 'Prices before tax.' } }), id: 'pricing-options' },
+      { ...block('empty-state', { props: { title: 'Nothing yet', icon: 'package', secondary: { label: 'Learn more', href: '/help' } } }), id: 'empty-options' },
+    ] })
+    expect(html).toContain('data-kb-field="unit"')
+    expect(html).toContain('Survey, 2026')
+    expect(html).toContain('Most chosen')
+    expect(html).toContain('Prices before tax.')
+    expect(html).toMatch(/data-kb-field="secondary"[^>]*>(?:(?!<\/a>).)*Learn more/s)
+  })
+})

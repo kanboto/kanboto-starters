@@ -71,13 +71,22 @@ const links = computed(() => items(fields.value, 'links').filter(item => text(it
           </ul>
         </nav>
       </div>
-      <p
-        v-if="text(fields, 'legal')"
-        data-kb-field="legal"
-        :class="cn('text-xs text-muted-foreground', variant === 'columns' && 'border-t border-border pt-6')"
+      <div
+        v-if="text(fields, 'legal') || block.options?.top === 'yes'"
+        :class="cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-muted-foreground', variant === 'columns' && 'border-t border-border pt-6')"
       >
-        {{ text(fields, 'legal') }}
-      </p>
+        <p
+          v-if="text(fields, 'legal')"
+          data-kb-field="legal"
+        >
+          {{ text(fields, 'legal') }}
+        </p>
+        <a
+          v-if="block.options?.top === 'yes'"
+          href="#top"
+          :class="cn('ms-auto inline-flex items-center hover:text-foreground pointer-coarse:min-h-11', textLink)"
+        >{{ labels.backToTop }} ↑</a>
+      </div>
     </div>
   </KbSection>
 </template>

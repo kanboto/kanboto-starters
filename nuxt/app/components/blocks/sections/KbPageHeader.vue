@@ -28,7 +28,7 @@ const parent = computed(() => (path?.value ?? '/').replace(/\/[^/]*\/?$/, '') ||
     :block="block"
     :data-kb-variant="variant"
   >
-    <div class="flex flex-col gap-4">
+    <div :class="cn('flex flex-col gap-4', block.options?.rule === 'yes' && 'border-b border-border pb-6')">
       <KbLink
         v-if="variant === 'with-back'"
         :href="parent"
@@ -40,7 +40,7 @@ const parent = computed(() => (path?.value ?? '/').replace(/\/[^/]*\/?$/, '') ||
         />
         {{ labels.back }}
       </KbLink>
-      <div class="flex flex-col gap-4 @3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:gap-8">
+      <div :class="cn('flex flex-col gap-4', block.options?.actions !== 'below' && '@3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:gap-8')">
         <div class="flex flex-col gap-2">
           <component
             :is="heading"

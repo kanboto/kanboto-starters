@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import KbImage from '../KbImage.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
 import { useVariant } from '../lib/block'
-import { items, text } from '../lib/fields'
+import { flag, image, items, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
+import { cn } from '../lib/utils'
 import { Card } from '../ui/card'
 import KbSection from './KbSection.vue'
 
@@ -36,7 +38,7 @@ const list = computed(() => items(props.block.props, 'items').filter(item => tex
           as="figure"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="variant === 'grid' ? 'justify-between gap-6' : 'flex flex-col items-center gap-6 text-center'"
+          :class="variant === 'grid' ? cn('justify-between gap-6', flag(item, 'featured') && 'outline-2 -outline-offset-2 outline-primary') : 'flex flex-col items-center gap-6 text-center'"
         >
           <blockquote
             data-kb-field="quote"
@@ -46,18 +48,27 @@ const list = computed(() => items(props.block.props, 'items').filter(item => tex
           </blockquote>
           <figcaption
             v-if="text(item, 'author') || text(item, 'role')"
-            class="flex flex-col text-sm"
+            :class="cn('flex items-center gap-3 text-sm', variant === 'single' && 'flex-col')"
           >
-            <span
-              v-if="text(item, 'author')"
-              data-kb-field="author"
-              class="font-semibold"
-            >{{ text(item, 'author') }}</span>
-            <span
-              v-if="text(item, 'role')"
-              data-kb-field="role"
-              class="text-muted-foreground"
-            >{{ text(item, 'role') }}</span>
+            <KbImage
+              v-if="image(item, 'avatar')"
+              :image="{ ...image(item, 'avatar')!, ratio: '1:1' }"
+              field="avatar"
+              sizes="96px"
+              class="size-10 shrink-0 rounded-full border-0 p-0 [&>span]:hidden"
+            />
+            <span class="flex flex-col">
+              <span
+                v-if="text(item, 'author')"
+                data-kb-field="author"
+                class="font-semibold"
+              >{{ text(item, 'author') }}</span>
+              <span
+                v-if="text(item, 'role')"
+                data-kb-field="role"
+                class="text-muted-foreground"
+              >{{ text(item, 'role') }}</span>
+            </span>
           </figcaption>
         </component>
       </div>

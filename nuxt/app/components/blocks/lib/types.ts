@@ -17,6 +17,9 @@ export interface KbImageField {
   height?: number
   /** What the image should show, when it is still to be made. */
   prompt?: string
+  /** The part of the image that stays in sight when its frame crops it: `center` (default), `top`, `bottom`,
+   * `left` or `right`. */
+  focus?: string
 }
 
 export type KbFieldValue = string | number | boolean | null | KbLinkField | KbImageField | KbItem[]
@@ -37,6 +40,8 @@ export interface KbSettings {
   density?: string
   /** `narrow`, `contained` or `full`. */
   width?: string
+  /** How much of the tone covers a background image: `light`, `medium` or `strong`. */
+  veil?: string
 }
 
 export interface KbBlock {

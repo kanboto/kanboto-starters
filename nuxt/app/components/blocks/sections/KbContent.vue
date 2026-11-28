@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
+import KbAction from '../KbAction.vue'
 import KbImage from '../KbImage.vue'
 import KbLink from '../KbLink.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
@@ -20,6 +21,21 @@ const picture = computed(() => (variant.value === 'text' ? undefined : image(fie
 const paragraphs = computed(() => lines(text(fields.value, 'body')))
 const more = computed(() => link(fields.value, 'link'))
 const lead = useLeadImage(() => props.block)
+// `options.split`: the share of the row the image takes, whichever side it stands on.
+const SPLITS: Record<string, Record<string, string>> = {
+  'media-right': { half: '@4xl:grid-cols-2', small: '@4xl:grid-cols-[3fr_2fr]', large: '@4xl:grid-cols-[2fr_3fr]' },
+  'media-left': { half: '@4xl:grid-cols-2', small: '@4xl:grid-cols-[2fr_3fr]', large: '@4xl:grid-cols-[3fr_2fr]' },
+}
+const split = computed(() => SPLITS[variant.value]?.[props.block.options?.split ?? 'half'] ?? '@4xl:grid-cols-2')
+// `options.mobile`: which of the text and the image comes first once they stack. `auto` keeps the order of
+// the row.
+const imageOrder = computed(() => {
+  const wanted = props.block.options?.mobile
+  if (wanted === 'image' && variant.value === 'media-right') return 'order-first @4xl:order-none'
+  if (wanted === 'text' && variant.value === 'media-left') return 'order-last @4xl:order-none'
+  return ''
+})
+const caption = computed(() => text(fields.value, 'caption'))
 </script>
 
 <template>
@@ -27,12 +43,23 @@ const lead = useLeadImage(() => props.block)
     :block="block"
     :data-kb-variant="variant"
   >
-    <div :class="picture ? 'grid items-center gap-10 @4xl:grid-cols-2 @4xl:gap-16' : 'mx-auto max-w-prose'">
-      <KbImage
+    <div :class="picture ? cn('grid gap-10 @4xl:gap-16', split, block.options?.valign === 'start' ? 'items-start' : 'items-center') : 'mx-auto max-w-prose'">
+      <figure
         v-if="picture && variant === 'media-left'"
-        :image="picture"
-        :priority="lead"
-      />
+        :class="cn('flex flex-col gap-3', imageOrder)"
+      >
+        <KbImage
+          :image="picture"
+          :priority="lead"
+        />
+        <figcaption
+          v-if="caption"
+          data-kb-field="caption"
+          class="text-sm text-muted-foreground"
+        >
+          {{ caption }}
+        </figcaption>
+      </figure>
       <div class="flex flex-col gap-6">
         <KbSectionHeader :block="block" />
         <div
@@ -47,8 +74,14 @@ const lead = useLeadImage(() => props.block)
             {{ paragraph }}
           </p>
         </div>
+        <KbAction
+          v-if="block.options?.link === 'button'"
+          :link="more"
+          field="link"
+          class="w-fit"
+        />
         <KbLink
-          v-if="more"
+          v-else-if="more"
           :href="more.href"
           data-kb-field="link"
           :class="cn('inline-flex w-fit items-center gap-2 font-medium pointer-coarse:min-h-11', textLink)"
@@ -60,11 +93,22 @@ const lead = useLeadImage(() => props.block)
           />
         </KbLink>
       </div>
-      <KbImage
+      <figure
         v-if="picture && variant === 'media-right'"
-        :image="picture"
-        :priority="lead"
-      />
+        :class="cn('flex flex-col gap-3', imageOrder)"
+      >
+        <KbImage
+          :image="picture"
+          :priority="lead"
+        />
+        <figcaption
+          v-if="caption"
+          data-kb-field="caption"
+          class="text-sm text-muted-foreground"
+        >
+          {{ caption }}
+        </figcaption>
+      </figure>
     </div>
   </KbSection>
 </template>

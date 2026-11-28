@@ -19,6 +19,7 @@ export const defaultLabels = {
   fieldInvalid: 'Check this field.',
   featured: 'Recommended',
   custom: 'Custom block',
+  backToTop: 'Back to top',
 }
 
 export type KbLabels = typeof defaultLabels

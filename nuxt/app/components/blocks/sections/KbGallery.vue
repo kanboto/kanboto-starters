@@ -28,6 +28,14 @@ const labels = useLabels()
 const variant = useVariant(() => props.block, ['grid', 'carousel'])
 const list = computed(() => items(props.block.props, 'items').filter(item => image(item, 'image')))
 const title = computed(() => text(props.block.props, 'title'))
+// `options.gap`: the room between the images. `options.captions`: under the image, over its foot, or not shown
+// (the image keeps its alternative text either way).
+const GAPS: Record<string, string> = { tight: 'gap-2', normal: '', wide: 'gap-10' }
+const gap = computed(() => GAPS[props.block.options?.gap ?? 'normal'] ?? '')
+const captions = computed(() => {
+  const wanted = props.block.options?.captions
+  return wanted === 'overlay' || wanted === 'hidden' ? wanted : 'below'
+})
 const track = useTemplateRef<HTMLElement>('track')
 
 /** Scrolls by one slide, measured on the slides themselves: a fixed distance drifts from where they snap. */
@@ -126,8 +134,8 @@ onBeforeUnmount(() => {
         :aria-label="variant === 'carousel' ? labels.slides : undefined"
         :tabindex="variant === 'carousel' ? 0 : undefined"
         :class="variant === 'carousel'
-          ? cn('flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain rounded-(--radius-lg) pb-2 touch-manipulation motion-safe:scroll-smooth', focusRing)
-          : columnsClass(block)"
+          ? cn('flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain rounded-(--radius-lg) pb-2 touch-manipulation motion-safe:scroll-smooth', focusRing, gap)
+          : cn(columnsClass(block), gap)"
       >
         <component
           :is="variant === 'carousel' ? 'div' : 'li'"
@@ -140,12 +148,14 @@ onBeforeUnmount(() => {
           :data-kb-item="index"
           :class="variant === 'carousel' && cn('shrink-0 basis-5/6 snap-start', SLIDES[block.options?.columns ?? '3'] ?? SLIDES[3])"
         >
-          <figure class="flex flex-col gap-3">
+          <figure :class="captions === 'overlay' ? 'relative' : 'flex flex-col gap-3'">
             <KbImage :image="image(item, 'image')!" />
             <figcaption
-              v-if="text(item, 'caption')"
+              v-if="text(item, 'caption') && captions !== 'hidden'"
               data-kb-field="caption"
-              class="text-sm text-muted-foreground"
+              :class="captions === 'overlay'
+                ? 'absolute inset-x-0 bottom-0 rounded-b-(--radius-lg) bg-background/85 px-4 py-2 text-sm text-foreground'
+                : 'text-sm text-muted-foreground'"
             >
               {{ text(item, 'caption') }}
             </figcaption>

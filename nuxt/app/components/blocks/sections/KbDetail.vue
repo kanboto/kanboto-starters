@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import KbAction from '../KbAction.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
 import { useVariant } from '../lib/block'
-import { items, link, text } from '../lib/fields'
+import { flag, items, link, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
 import { cn } from '../lib/utils'
 import { Card } from '../ui/card'
@@ -15,7 +15,8 @@ const props = defineProps<{
 
 const variant = useVariant(() => props.block, ['card', 'columns'])
 const fields = computed(() => props.block.props)
-const list = computed(() => items(fields.value, 'items').filter(item => text(item, 'label')))
+// `options.empty`: a field without a value shows a dash, or is left out.
+const list = computed(() => items(fields.value, 'items').filter(item => text(item, 'label') && (props.block.options?.empty !== 'hide' || text(item, 'value'))))
 const actions = computed(() => link(fields.value, 'primary') || link(fields.value, 'secondary'))
 </script>
 
@@ -41,7 +42,7 @@ const actions = computed(() => link(fields.value, 'primary') || link(fields.valu
           :key="index"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="variant === 'card' ? 'flex flex-col gap-1 py-3 @2xl:grid @2xl:grid-cols-3 @2xl:gap-6' : 'flex flex-col gap-1 border-t border-border pt-4'"
+          :class="variant === 'card' ? 'flex flex-col gap-1 py-3 @2xl:grid @2xl:grid-cols-3 @2xl:gap-6' : cn('flex flex-col gap-1 border-t border-border pt-4', flag(item, 'wide') && '@2xl:col-span-2')"
         >
           <dt
             data-kb-field="label"
@@ -53,7 +54,7 @@ const actions = computed(() => link(fields.value, 'primary') || link(fields.valu
             data-kb-field="value"
             :class="cn('font-medium', variant === 'card' && '@2xl:col-span-2')"
           >
-            {{ text(item, 'value') }}
+            {{ text(item, 'value') || '—' }}
           </dd>
         </div>
       </dl>

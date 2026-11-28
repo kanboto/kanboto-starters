@@ -14,6 +14,14 @@ const props = defineProps<{
 const variant = useVariant(() => props.block, ['row', 'column'])
 const list = computed(() => items(props.block.props, 'items'))
 const itemHeading = useItemHeading(() => props.block)
+// `options.marker`: the rank as a filled pill (`badge`), as a bare numeral (`number`), or not shown (`none`).
+const marker = computed(() => {
+  const wanted = props.block.options?.marker
+  return wanted === 'number' || wanted === 'none' ? wanted : 'badge'
+})
+// `options.line`: the stroke that ties the steps together.
+const LINES: Record<string, string> = { solid: 'border-border', dashed: 'border-dashed border-border', none: 'border-transparent' }
+const line = computed(() => LINES[props.block.options?.line ?? 'solid'] ?? LINES.solid)
 </script>
 
 <template>
@@ -36,16 +44,22 @@ const itemHeading = useItemHeading(() => props.block)
           :key="index"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="variant === 'row' ? 'flex flex-col gap-4 border-t border-border pt-6' : 'flex gap-5'"
+          :class="variant === 'row' ? cn('flex flex-col gap-4 border-t pt-6', line) : 'flex gap-5'"
         >
-          <div :class="cn('flex shrink-0 flex-col items-center gap-2', variant === 'row' && 'items-start')">
+          <div
+            v-if="marker !== 'none' || variant === 'column'"
+            :class="cn('flex shrink-0 flex-col items-center gap-2', variant === 'row' && 'items-start')"
+          >
             <span
-              class="flex min-h-8 min-w-8 items-center justify-center rounded-(--radius-pill) bg-primary text-sm font-semibold text-primary-foreground"
+              v-if="marker !== 'none'"
+              :class="marker === 'badge'
+                ? 'flex min-h-8 min-w-8 items-center justify-center rounded-(--radius-pill) bg-primary text-sm font-semibold text-primary-foreground'
+                : 'font-(family-name:--font-display) text-2xl leading-none text-muted-foreground tabular-nums'"
               aria-hidden="true"
             >{{ index + 1 }}</span>
             <span
               v-if="variant === 'column' && index < list.length - 1"
-              class="flex-1 border-s border-border"
+              :class="cn('flex-1 border-s', line)"
             />
           </div>
           <div :class="cn('flex min-w-0 flex-col gap-2', variant === 'column' && 'pb-10')">
@@ -57,6 +71,13 @@ const itemHeading = useItemHeading(() => props.block)
             >
               {{ text(item, 'title') }}
             </component>
+            <p
+              v-if="text(item, 'meta')"
+              data-kb-field="meta"
+              class="text-sm font-medium tracking-(--tracking-caps) text-muted-foreground uppercase"
+            >
+              {{ text(item, 'meta') }}
+            </p>
             <p
               v-if="text(item, 'text')"
               data-kb-field="text"

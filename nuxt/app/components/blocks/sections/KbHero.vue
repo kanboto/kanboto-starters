@@ -81,7 +81,7 @@ const titleSize = computed(() => {
           <KbAction
             :link="link(fields, 'secondary')"
             field="secondary"
-            variant="outline"
+            :variant="block.options?.secondary === 'link' ? 'link' : 'outline'"
             size="lg"
           />
         </div>

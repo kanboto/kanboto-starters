@@ -58,7 +58,7 @@ const labels = useLabels()
                 v-if="flag(item, 'featured')"
                 class="w-fit"
               >
-                {{ labels.featured }}
+                <span data-kb-field="badge">{{ text(item, 'badge') || labels.featured }}</span>
               </Badge>
               <component
                 :is="itemHeading"
@@ -117,6 +117,13 @@ const labels = useLabels()
           </ul>
         </Card>
       </ul>
+      <p
+        v-if="text(block.props, 'note')"
+        data-kb-field="note"
+        class="mx-auto max-w-prose text-center text-sm text-muted-foreground"
+      >
+        {{ text(block.props, 'note') }}
+      </p>
     </div>
   </KbSection>
 </template>

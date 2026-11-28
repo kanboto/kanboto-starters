@@ -51,7 +51,7 @@ const narrowOnly = computed(() => (side.value ? '@5xl:hidden' : '@3xl:hidden'))
     :block="block"
     as="header"
     bare
-    :class="cn('sticky top-0 z-40 border-b border-border', side && '@5xl:h-dvh @5xl:w-60 @5xl:border-r @5xl:border-b-0')"
+    :class="cn('border-b border-border', block.options?.sticky !== 'no' && 'sticky top-0 z-40', side && '@5xl:h-dvh @5xl:w-60 @5xl:border-r @5xl:border-b-0')"
   >
     <div :class="cn('flex min-h-14 items-center gap-3', containerClass(block), side && '@5xl:h-full @5xl:max-w-none @5xl:flex-col @5xl:items-stretch @5xl:gap-6 @5xl:px-4 @5xl:py-4')">
       <div :class="cn('flex min-w-0 items-center', layout === 'center' && '@3xl:flex-1')">

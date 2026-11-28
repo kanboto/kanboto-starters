@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronRight, Plus } from 'lucide-vue-next'
+import KbLink from '../KbLink.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
 import { useVariant } from '../lib/block'
-import { items, lines, text } from '../lib/fields'
+import { items, lines, link, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
-import { cn, focusRing, touchTarget } from '../lib/utils'
+import { cn, focusRing, textLink, touchTarget } from '../lib/utils'
 import KbSection from './KbSection.vue'
 
 // Native `details`: closed answers stay findable in the page, the keyboard works without script. Answers open
@@ -17,6 +18,7 @@ const props = defineProps<{
 
 const variant = useVariant(() => props.block, ['accordion', 'columns'])
 const list = computed(() => items(props.block.props, 'items').filter(item => text(item, 'question')))
+const contact = computed(() => link(props.block.props, 'contact'))
 </script>
 
 <template>
@@ -38,10 +40,17 @@ const list = computed(() => items(props.block.props, 'items').filter(item => tex
           :key="index"
           data-kb-field="items"
           :data-kb-item="index"
+          :open="block.options?.open === 'first' && index === 0"
           class="group border-b border-border"
         >
           <summary :class="cn('flex cursor-pointer list-none items-start gap-3 rounded-(--radius-sm) py-4 font-medium [&::-webkit-details-marker]:hidden', focusRing, touchTarget)">
+            <Plus
+              v-if="block.options?.marker === 'plus'"
+              class="mt-1 size-4 shrink-0 text-muted-foreground duration-(--duration-fast) ease-(--easing) group-open:rotate-45 motion-safe:transition-transform"
+              aria-hidden="true"
+            />
             <ChevronRight
+              v-else
               class="mt-1 size-4 shrink-0 text-muted-foreground duration-(--duration-fast) ease-(--easing) group-open:rotate-90 motion-safe:transition-transform rtl:rotate-180 rtl:group-open:rotate-90"
               aria-hidden="true"
             />
@@ -61,6 +70,14 @@ const list = computed(() => items(props.block.props, 'items').filter(item => tex
           </div>
         </details>
       </div>
+      <KbLink
+        v-if="contact"
+        :href="contact.href"
+        data-kb-field="contact"
+        :class="cn('w-fit font-medium pointer-coarse:min-h-11', textLink, variant === 'accordion' && 'mx-auto')"
+      >
+        {{ contact.label }}
+      </KbLink>
     </div>
   </KbSection>
 </template>

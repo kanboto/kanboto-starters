@@ -35,11 +35,18 @@ const RATIOS: Record<string, { class: string, value: number }> = {
   '21:9': { class: 'aspect-21/9', value: 21 / 9 },
 }
 const DEFAULT_WIDTH = 1200
+const FOCUS: Record<string, string> = {
+  top: 'object-top',
+  bottom: 'object-bottom',
+  left: 'object-left',
+  right: 'object-right',
+}
 
 const ratio = computed(() => RATIOS[props.image.ratio ?? ''] ?? RATIOS['4:3']!)
 const width = computed(() => props.image.width ?? DEFAULT_WIDTH)
 const height = computed(() => props.image.height ?? Math.round(width.value / ratio.value.value))
 const caption = computed(() => props.image.alt || props.image.prompt || '')
+const focus = computed(() => FOCUS[props.image.focus ?? ''])
 </script>
 
 <template>
@@ -56,7 +63,7 @@ const caption = computed(() => props.image.alt || props.image.prompt || '')
     :fetchpriority="priority ? 'high' : undefined"
     decoding="async"
     :data-kb-field="field"
-    :class="cn('h-auto w-full rounded-(--radius-lg) bg-muted object-cover', ratio.class, props.class)"
+    :class="cn('h-auto w-full rounded-(--radius-lg) bg-muted object-cover', ratio.class, focus, props.class)"
   />
   <img
     v-else-if="image.src"
@@ -68,7 +75,7 @@ const caption = computed(() => props.image.alt || props.image.prompt || '')
     :fetchpriority="priority ? 'high' : undefined"
     decoding="async"
     :data-kb-field="field"
-    :class="cn('h-auto w-full rounded-(--radius-lg) bg-muted object-cover', ratio.class, props.class)"
+    :class="cn('h-auto w-full rounded-(--radius-lg) bg-muted object-cover', ratio.class, focus, props.class)"
   >
   <div
     v-else

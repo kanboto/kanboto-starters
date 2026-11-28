@@ -17,7 +17,9 @@ const props = defineProps<{
 
 const labels = useLabels()
 const variant = useVariant(() => props.block, ['simple', 'striped'])
-const columns = computed(() => lines(text(props.block.props, 'columns')))
+// One column per line; a single line written with bars (`Date | Product`) reads as one column per bar.
+const columns = computed(() => lines(text(props.block.props, 'columns')).flatMap(line => line.split('|').map(cell => cell.trim()).filter(Boolean)))
+const compact = computed(() => props.block.options?.density === 'compact')
 const rows = computed(() => lines(text(props.block.props, 'rows')).map(row => row.split('|').map(cell => cell.trim())))
 const title = computed(() => text(props.block.props, 'title'))
 </script>
@@ -49,6 +51,7 @@ const title = computed(() => text(props.block.props, 'title'))
                 v-for="(column, index) in columns"
                 :key="index"
                 scope="col"
+                :class="cn(block.options?.head === 'tinted' && 'bg-muted text-foreground', compact && 'h-8 py-1')"
               >
                 {{ column }}
               </TableHead>
@@ -68,7 +71,7 @@ const title = computed(() => text(props.block.props, 'title'))
                 v-for="(cell, at) in row"
                 :key="at"
                 :scope="at === 0 ? 'row' : undefined"
-                :class="at === 0 && 'sticky start-0 bg-inherit text-foreground'"
+                :class="cn(at === 0 && 'sticky start-0 bg-inherit text-foreground', compact && 'h-8 py-1')"
               >
                 {{ cell }}
               </component>

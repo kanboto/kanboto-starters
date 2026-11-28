@@ -21,6 +21,13 @@ const props = withDefaults(defineProps<{
 })
 
 const background = computed(() => (props.bare ? undefined : image(props.block.props, 'background')))
+// `settings.veil`: the lighter the veil, the more the picture shows, and the less contrast the text keeps.
+const VEILS: Record<string, string> = {
+  light: 'bg-background/65',
+  medium: 'bg-background/80',
+  strong: 'bg-background/92',
+}
+const veil = computed(() => VEILS[props.block.settings?.veil ?? 'medium'] ?? VEILS.medium)
 </script>
 
 <template>
@@ -38,7 +45,7 @@ const background = computed(() => (props.bare ? undefined : image(props.block.pr
         class="absolute inset-0 -z-20 aspect-auto h-full rounded-none border-0"
       />
       <span
-        class="absolute inset-0 -z-10 bg-background/80"
+        :class="cn('absolute inset-0 -z-10', veil)"
         aria-hidden="true"
       />
     </template>
