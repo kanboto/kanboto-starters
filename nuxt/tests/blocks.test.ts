@@ -13,7 +13,7 @@ import stored from '../app/content/pages/home.json'
 import shared from '../app/content/shared.json'
 import { resolvePage } from '../app/components/blocks/lib/shared'
 
-const CATALOG_TYPES = 20
+const CATALOG_TYPES = 21
 
 /** What Nuxt provides in the application: a link inside the site. */
 const NuxtLink = defineComponent({
@@ -291,5 +291,27 @@ describe('the options of a block', () => {
     expect(html).toContain('Most chosen')
     expect(html).toContain('Prices before tax.')
     expect(html).toMatch(/data-kb-field="secondary"[^>]*>(?:(?!<\/a>).)*Learn more/s)
+  })
+})
+
+describe('a free row', async () => {
+  const html = await render(all)
+  const row = html.match(/data-kb-block="row-two-thirds".*?<\/section>/s)?.[0] ?? ''
+
+  it('lays its elements out by column, an unknown column joining the last', () => {
+    expect(count(row, /data-kb-column=/g)).toBe(2)
+    const second = row.slice(row.indexOf('data-kb-column="2"'))
+    expect(second).toContain('data-kb-item="4"')
+    expect(second).toContain('data-kb-item="6"')
+    expect(second).not.toContain('data-kb-item="0"')
+  })
+
+  it('keeps the index of each element in the document, and sets inline elements on one line', () => {
+    expect([...row.matchAll(/data-kb-field="items" data-kb-item="(\d)"/g)].map(([, at]) => at)).toEqual(['0', '1', '2', '3', '4', '5', '6'])
+    expect(row).toMatch(/flex flex-wrap items-center[^"]*"[^>]*>(?:(?!data-kb-item="4").)*data-kb-item="2"(?:(?!data-kb-item="4").)*data-kb-item="3"/s)
+  })
+
+  it('draws only the asked column as a card', () => {
+    expect(count(row, /bg-card/g)).toBe(1)
   })
 })

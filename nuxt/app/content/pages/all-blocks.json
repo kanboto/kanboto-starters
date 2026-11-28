@@ -1371,6 +1371,66 @@
       }
     },
     {
+      "id": "row-two-thirds",
+      "type": "row",
+      "variant": "2-1",
+      "options": {
+        "cards": "last",
+        "valign": "center"
+      },
+      "props": {
+        "items": [
+          {
+            "kind": "title",
+            "column": "1",
+            "text": "A row built by hand",
+            "size": "l"
+          },
+          {
+            "kind": "text",
+            "column": "1",
+            "text": "A paragraph of supporting text.\nAnd a second one."
+          },
+          {
+            "kind": "button",
+            "column": "1",
+            "link": {
+              "label": "An action",
+              "href": "/somewhere"
+            }
+          },
+          {
+            "kind": "button",
+            "column": "1",
+            "link": {
+              "label": "Another",
+              "href": "/elsewhere"
+            },
+            "style": "outline",
+            "inline": true
+          },
+          {
+            "kind": "image",
+            "column": "2",
+            "image": {
+              "alt": "What the image shows",
+              "ratio": "4:3"
+            }
+          },
+          {
+            "kind": "divider",
+            "column": "2"
+          },
+          {
+            "kind": "text",
+            "column": "4",
+            "text": "An element of a column that no longer exists joins the last.",
+            "size": "s"
+          }
+        ]
+      }
+    },
+    {
       "id": "footer-simple",
       "type": "footer",
       "variant": "simple",

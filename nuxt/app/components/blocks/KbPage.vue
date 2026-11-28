@@ -22,6 +22,7 @@ import KbList from './sections/KbList.vue'
 import KbNav from './sections/KbNav.vue'
 import KbPageHeader from './sections/KbPageHeader.vue'
 import KbPricing from './sections/KbPricing.vue'
+import KbRow from './sections/KbRow.vue'
 import KbStats from './sections/KbStats.vue'
 import KbSteps from './sections/KbSteps.vue'
 import KbTable from './sections/KbTable.vue'
@@ -54,6 +55,7 @@ const SECTIONS: Record<string, Component> = {
   'table': KbTable,
   'detail': KbDetail,
   'empty-state': KbEmptyState,
+  'row': KbRow,
   'custom': KbCustom,
 }
 const TOP = ['nav', 'app-nav']
