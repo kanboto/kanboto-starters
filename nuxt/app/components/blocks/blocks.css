@@ -43,11 +43,17 @@
     border-color: var(--border);
   }
 
-  /* The logo keeps its proportions at the height of the bar. */
-  .kb-root .kb-logo > svg {
+  /* The logo: its white version takes over on the tones whose ground is a colour of the brand. */
+  .kb-root .kb-logo-inverse {
+    display: none;
+  }
+
+  .kb-root :where(.kb-tone-accent, .kb-tone-inverse) .kb-logo-light {
+    display: none;
+  }
+
+  .kb-root :where(.kb-tone-accent, .kb-tone-inverse) .kb-logo-inverse {
     display: block;
-    width: auto;
-    height: 100%;
   }
 
   .kb-root :where(h1, h2, h3) {

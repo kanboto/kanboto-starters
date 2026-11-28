@@ -24,11 +24,11 @@ const props = defineProps<{
 const labels = useLabels()
 const panelId = computed(() => `kb-nav-${props.block.id}`)
 const brand = computed(() => text(props.block.props, 'brand'))
-// The site's logo, provided by the application (`kb:logo`: the SVG as text, drawn inline so that it takes the
-// colour of the text and the site's typeface). A logo that does not write the name gets it beside.
-const provided = inject<string | Ref<string>>('kb:logo', '')
-const logo = computed(() => (props.block.options?.brand === 'text' ? '' : unref(provided) || ''))
-const named = computed(() => logo.value.includes('<text'))
+// The site's logo, provided by the application (`kb:logo`: the address of its file, and of its white version for
+// dark grounds). It is an image, never inline markup: the name stays the accessible name of the link.
+interface SiteLogo { src: string, inverse?: string }
+const provided = inject<SiteLogo | Ref<SiteLogo | null> | null>('kb:logo', null)
+const logo = computed(() => (props.block.options?.brand === 'text' ? null : unref(provided)?.src ? unref(provided) : null))
 const links = computed(() => items(props.block.props, 'links').filter(item => text(item, 'label')))
 const cta = computed(() => link(props.block.props, 'cta'))
 
@@ -59,21 +59,25 @@ const narrowOnly = computed(() => (side.value ? '@5xl:hidden' : '@3xl:hidden'))
           v-if="brand"
           href="/"
           data-kb-field="brand"
-          :aria-label="logo && named ? brand : undefined"
-          :class="cn('rounded-(--radius-sm) font-(family-name:--font-display) text-lg font-semibold pointer-coarse:py-2', logo ? 'flex items-center gap-2.5' : 'block truncate', focusRing, side && '@5xl:px-3')"
+          :aria-label="logo ? brand : undefined"
+          :class="cn('block truncate rounded-(--radius-sm) font-(family-name:--font-display) text-lg font-semibold pointer-coarse:py-2', focusRing, side && '@5xl:px-3')"
         >
-          <!-- eslint-disable vue/no-v-html -- the project's own logo file, a cleaned SVG -->
-          <span
-            v-if="logo"
-            class="kb-logo block h-7 shrink-0"
-            aria-hidden="true"
-            v-html="logo"
-          />
-          <!-- eslint-enable vue/no-v-html -->
-          <span
-            v-if="!logo || !named"
-            class="truncate"
-          >{{ brand }}</span>
+          <template v-if="logo">
+            <img
+              :src="logo.src"
+              alt=""
+              :class="cn('kb-logo h-7 w-auto max-w-44', logo.inverse && 'kb-logo-light')"
+            >
+            <img
+              v-if="logo.inverse"
+              :src="logo.inverse"
+              alt=""
+              class="kb-logo kb-logo-inverse h-7 w-auto max-w-44"
+            >
+          </template>
+          <template v-else>
+            {{ brand }}
+          </template>
         </KbLink>
       </div>
       <nav

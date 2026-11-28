@@ -194,25 +194,22 @@ describe('the buttons of a bar', () => {
 })
 
 describe('the logo of the site', () => {
-  const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" fill="currentColor"/></svg>'
-  const lockup = mark.replace('</svg>', '<text x="280" y="160">My app</text></svg>')
-
-  it('is drawn inline in the navigation, with the name beside a mark that does not write it', async () => {
-    const html = await render(home, { 'kb:logo': mark })
-    expect(html).toMatch(/<span class="kb-logo[^"]*" aria-hidden="true"><svg/)
-    expect(html).toMatch(/<\/svg><\/span>[\s\S]{0,240}<span class="truncate">My app<\/span>/)
+  it('is shown as an image in the navigation, the name staying the accessible name of the link', async () => {
+    const html = await render(home, { 'kb:logo': { src: '/brand/logo.svg' } })
+    expect(html).toMatch(/aria-label="My app"[^>]*>[\s\S]{0,120}<img src="\/brand\/logo\.svg" alt class="kb-logo[^"]*"/)
+    expect(html).not.toContain('kb-logo-inverse')
   })
 
-  it('stands alone when it writes the name, which stays the accessible name of the link', async () => {
-    const html = await render(home, { 'kb:logo': lockup })
-    expect(html).toMatch(/aria-label="My app"[^>]*>[\s\S]{0,240}<span class="kb-logo/)
-    expect(html).not.toMatch(/<span class="truncate">My app<\/span>/)
+  it('carries its white version for dark grounds when the site has one', async () => {
+    const html = await render(home, { 'kb:logo': { src: '/brand/logo.svg', inverse: '/brand/logo-white.svg' } })
+    expect(html).toMatch(/<img src="\/brand\/logo\.svg" alt class="kb-logo[^"]*kb-logo-light"/)
+    expect(html).toMatch(/<img src="\/brand\/logo-white\.svg" alt class="kb-logo kb-logo-inverse/)
   })
 
   it('gives way to the name in text when the block asks for it, or when the site has no logo', async () => {
     const nav = { ...shared.blocks.nav, options: { brand: 'text' } }
     const page = { ...home, blocks: [nav, ...home.blocks.slice(1)] }
-    expect(await render(page, { 'kb:logo': mark })).not.toContain('kb-logo')
+    expect(await render(page, { 'kb:logo': { src: '/brand/logo.svg' } })).not.toContain('kb-logo')
     expect(await render(home)).not.toContain('kb-logo')
   })
 })
