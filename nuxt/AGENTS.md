@@ -86,9 +86,10 @@ Rules in priority order: when two conflict, the first one wins.
 - An image of a page is committed as received, at its original definition, under `public/`; the image block
   serves it as WebP at the width of each screen (`NuxtImg`). Never convert, resize or compress an image by
   hand, and never replace the image block with a plain `img`.
-- The site's logo is `app/assets/brand/logo.svg`, copied as received from `.kanboto/design/`; the navigation
-  shows it by itself (`kb:logo`, provided in `app.vue`). Never redraw it, inline it in a component or replace
-  it with an image.
+- The site's logo lives in `app/assets/brand/`, copied as received: the symbol `logo.svg` and the icons
+  `favicon.svg` and `icon.svg` from `.kanboto/design/`, `apple-touch-icon.png` from the ticket's files. The
+  navigation draws the symbol and writes the name beside it (`kb:logo`), and `app.vue` declares the icons it
+  finds there. Never redraw them, inline them in a component or replace the symbol with an image.
 - Every field is optional: a missing field renders no element. Exactly one `h1` per page, designated by
   `KbPage`.
 - `app/components/blocks/` imports only its own files (relative imports, explicit `vue` imports, no Nuxt
