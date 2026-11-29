@@ -32,7 +32,7 @@ export function image(source: Source, key: string): KbImageField | undefined {
 
 export function items(source: Source, key: string): KbItem[] {
   const value = source?.[key]
-  return Array.isArray(value) ? value.filter(item => record(item) !== undefined) : []
+  return Array.isArray(value) ? (value as unknown[]).filter((item): item is KbItem => record(item) !== undefined) : []
 }
 
 /** A long text as its non-empty lines: paragraphs, list entries, table rows. */

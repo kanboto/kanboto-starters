@@ -11,10 +11,10 @@ export const PAGE_PATH: InjectionKey<ComputedRef<string>> = Symbol('kb:path')
 /** Id of the first block that shows an image: the page's largest paint, loaded first and never lazily. */
 export const LEAD_IMAGE: InjectionKey<ComputedRef<string | undefined>> = Symbol('kb:lead-image')
 
-/** Set inside a section of a page tree: the blocks under it do not draw a band of their own. */
+/** Set inside a `section` block: the blocks under it do not draw a band of their own. */
 export const EMBEDDED: InjectionKey<boolean> = Symbol('kb:embedded')
 
-/** Block type → component, provided by `KbPage` to the nodes of a page tree. */
+/** Block type → component, provided by `KbPage` to the nodes of a section. */
 export const SECTION_MAP: InjectionKey<Record<string, Component>> = Symbol('kb:sections')
 
 /** Whether this block carries the page's first image. */

@@ -22,7 +22,8 @@ export interface KbImageField {
   focus?: string
 }
 
-export type KbFieldValue = string | number | boolean | null | KbLinkField | KbImageField | KbItem[]
+/** `KbNode[]` is the tree of a `section` block (`props.children`). */
+export type KbFieldValue = string | number | boolean | null | KbLinkField | KbImageField | KbItem[] | KbNode[]
 
 /** One entry of an `items` field: its sub-fields by key. */
 export interface KbItem {
@@ -66,27 +67,13 @@ export interface KbSharedBlocks {
 }
 
 /** A page as its file stores it: its own blocks, and references to the shared ones. */
-export interface KbStoredPage extends Omit<KbPageDocument, 'blocks' | 'sections'> {
-  blocks?: (KbBlock | KbBlockRef)[]
-  /** In a tree, a reference stands where the shared block does: alone in its section. */
-  sections?: (Omit<KbSectionNode, 'children'> & { children?: (KbNode | KbBlockRef)[] })[]
+export interface KbStoredPage extends Omit<KbPageDocument, 'blocks'> {
+  blocks: (KbBlock | KbBlockRef)[]
 }
 
-/** A page ready to render: every reference replaced by its shared block. */
-/** A page as a tree. A section is the full-width band (ground, decoration, height); under it, containers
- * nest (columns, cards) and hold the leaves: blocks of the library and plain elements (a title, a text, an
- * image, a button). Only containers contain. Every node has an id that is unique in the page. */
-export interface KbSectionNode {
-  id: string
-  kind: 'section'
-  settings?: KbSettings
-  /** `gap`: the room between what the section stacks. */
-  options?: Record<string, string | undefined>
-  /** `background`: an image under the tone of the section. */
-  props?: KbItem
-  children?: KbNode[]
-}
-
+/** Inside a `section` block, the page is a tree: containers nest (columns, cards) and hold the leaves, which
+ * are blocks of the library and plain elements (a title, a text, an image, a button). Only containers contain.
+ * Every node has an id that is unique in the page. */
 export interface KbColumnsNode {
   id: string
   kind: 'columns'
@@ -105,7 +92,7 @@ export interface KbCardNode {
 }
 
 /** A leaf is a block: one of the library (`form`, `pricing`…) or an element (`title`, `text`, `image`,
- * `button`, `divider`, `spacer`). In a tree it carries no settings: its section does. */
+ * `button`, `divider`, `spacer`). Under a section it carries no settings: the section does. */
 export type KbNode = KbColumnsNode | KbCardNode | KbBlock
 
 export interface KbPageDocument {
@@ -113,8 +100,5 @@ export interface KbPageDocument {
   path: string
   title?: string
   description?: string
-  /** The page as a flat list of blocks, each one its own band. */
-  blocks?: KbBlock[]
-  /** The page as a tree; when present, it is what renders. */
-  sections?: KbSectionNode[]
+  blocks: KbBlock[]
 }

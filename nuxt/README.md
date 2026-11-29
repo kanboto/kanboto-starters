@@ -108,8 +108,8 @@ neutral and are replaced by the project's visual direction.
 A page is a document, `app/content/pages/<slug>.json`: a title, a description and a list of blocks. Each block
 has a type (`hero`, `features`, `faq`, `list`…), a variant, settings (`tone`, `density`, `width`), options
 (`columns`) and its fields in `props`. `<KbPage :page>` renders it block by block with the block library of
-`app/components/blocks/`. A page can also be a tree (`sections` instead of `blocks`): a section is the band,
-and holds columns and cards that nest, blocks of the library and plain elements (title, text, image, button):
+`app/components/blocks/`. The `section` block is a band composed by hand: it holds columns and cards that
+nest, blocks of the library and plain elements (title, text, image, button):
 
 A block several pages show (the navigation, the footer, a shared call to action) is written once, in
 `app/content/shared.json`, under its id. A page holds `{ "ref": "<id>" }` at its place and `usePageContent()`

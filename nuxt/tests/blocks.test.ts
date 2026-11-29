@@ -7,7 +7,7 @@ import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import KbPage from '../app/components/blocks/KbPage.vue'
-import type { KbPageDocument } from '../app/components/blocks/lib/types'
+import type { KbBlock, KbNode, KbPageDocument } from '../app/components/blocks/lib/types'
 import all from '../app/content/pages/all-blocks.json'
 import stored from '../app/content/pages/home.json'
 import shared from '../app/content/shared.json'
@@ -42,8 +42,14 @@ describe('every block of the block library', async () => {
 
   it('renders each block once, in the order of the document, marked for the workshop', () => {
     const rendered = [...html.matchAll(/data-kb-block="([^"]+)" data-kb-type="([^"]+)"/g)]
-    expect(rendered.map(([, id]) => id)).toEqual(all.blocks.map(block => block.id))
-    expect(rendered.map(([, , type]) => type)).toEqual(all.blocks.map(block => block.type))
+    // A section also marks the blocks and elements it holds, after itself.
+    const typed = (nodes: KbNode[]): KbBlock[] => nodes.flatMap((node) => {
+      if ('kind' in node) return typed(node.kind === 'columns' ? (node.columns ?? []).flat() : node.children ?? [])
+      return [node, ...typed(Array.isArray(node.props?.children) ? node.props.children as KbNode[] : [])]
+    })
+    const expected = typed(all.blocks as KbBlock[])
+    expect(rendered.map(([, id]) => id)).toEqual(expected.map(block => block.id))
+    expect(rendered.map(([, , type]) => type)).toEqual(expected.map(block => block.type))
   })
 
   it('falls back to the first variant, and to the custom block for an unknown type', () => {
@@ -294,101 +300,35 @@ describe('the options of a block', () => {
   })
 })
 
-describe('a free row', async () => {
+describe('a section built by hand', async () => {
   const html = await render(all)
-  const row = html.match(/data-kb-block="row-two-thirds".*?<\/section>/s)?.[0] ?? ''
-
-  it('lays its elements out by column, an unknown column joining the last', () => {
-    expect(count(row, /data-kb-column=/g)).toBe(2)
-    const second = row.slice(row.indexOf('data-kb-column="2"'))
-    expect(second).toContain('data-kb-item="4"')
-    expect(second).toContain('data-kb-item="6"')
-    expect(second).not.toContain('data-kb-item="0"')
-  })
-
-  it('keeps the index of each element in the document, and sets inline elements on one line', () => {
-    expect([...row.matchAll(/data-kb-field="items" data-kb-item="(\d)"/g)].map(([, at]) => at)).toEqual(['0', '1', '2', '3', '4', '5', '6'])
-    expect(row).toMatch(/flex flex-wrap items-center[^"]*"[^>]*>(?:(?!data-kb-item="4").)*data-kb-item="2"(?:(?!data-kb-item="4").)*data-kb-item="3"/s)
-  })
-
-  it('draws only the asked column as a card', () => {
-    expect(count(row, /bg-card/g)).toBe(1)
-  })
-})
-
-describe('a page tree', async () => {
-  const page: KbPageDocument = {
-    slug: 'tree',
-    path: '/tree',
-    sections: [
-      { id: 's-nav', kind: 'section', children: [{ id: 'nav', type: 'nav', props: { brand: 'My app' } }] },
-      {
-        id: 'signup',
-        kind: 'section',
-        settings: { tone: 'surface', density: 'spacious' },
-        props: { background: { src: 'https://example.com/b.jpg' } },
-        children: [{
-          id: 'cols',
-          kind: 'columns',
-          variant: '2',
-          columns: [
-            [{
-              id: 'card',
-              kind: 'card',
-              children: [
-                { id: 'heading', type: 'title', options: { size: 'l' }, props: { text: 'Create your account' } },
-                { id: 'form', type: 'form', settings: { tone: 'accent' }, props: { submit: 'Create', fields: [{ label: 'Email', type: 'email' }] } },
-                {
-                  id: 'inner',
-                  kind: 'columns',
-                  variant: '2',
-                  columns: [[{ id: 'a', type: 'button', props: { link: { label: 'One', href: '/one' } } }], [{ id: 'b', type: 'text', props: { text: 'Two' } }]],
-                },
-              ],
-            }],
-            [{ id: 'picture', type: 'image', props: { image: { src: 'https://example.com/a.jpg', alt: 'A' }, caption: 'A caption' } }],
-          ],
-        }],
-      },
-      { id: 's-foot', kind: 'section', children: [{ id: 'footer', type: 'footer', props: { brand: 'My app' } }] },
-    ],
-  }
-  const html = await render(page)
+  const section = html.match(/<section[^>]*data-kb-block="section-free".*?<\/section>/s)?.[0] ?? ''
 
   it('marks every node with its id, containers and leaves alike, in the order of the page', () => {
-    const ids = [...html.matchAll(/data-kb-block="([^"]+)"/g)].map(([, id]) => id)
-    expect(ids).toEqual(['nav', 'signup', 'cols', 'card', 'heading', 'form', 'inner', 'a', 'b', 'picture', 'footer'])
+    const ids = [...section.matchAll(/data-kb-block="([^"]+)"/g)].map(([, id]) => id)
+    expect(ids).toEqual([
+      'section-free', 'section-cols', 'section-title', 'section-text', 'section-actions', 'section-go', 'section-more',
+      'section-card', 'section-image', 'section-rule', 'section-form',
+    ])
   })
 
-  it('nests containers: a card in a column, columns in that card', () => {
-    const card = html.slice(html.indexOf('data-kb-block="card"'), html.indexOf('data-kb-block="picture"'))
-    expect(card).toContain('data-kb-block="form"')
-    expect(card).toContain('data-kb-block="inner"')
-    // The two columns inside the card, then the second column of the outer row, which holds the image.
-    expect(count(card, /data-kb-column=/g)).toBe(3)
+  it('nests containers: a card in a column, a block of the library in that card', () => {
+    const card = section.slice(section.indexOf('data-kb-block="section-card"'))
+    expect(card).toContain('data-kb-block="section-form"')
+    expect(card).toContain('data-kb-block="section-image"')
+    expect(count(section, /data-kb-column=/g)).toBe(2)
   })
 
-  it('draws one band per section: a block under it has none of its own', () => {
-    const section = html.match(/<section[^>]*data-kb-block="signup"[^>]*>/)?.[0] ?? ''
-    expect(section).toContain('kb-tone-surface')
-    expect(section).toContain('py-16')
-    expect(html).toMatch(/<div[^>]*data-kb-block="form"/)
-    expect(html).not.toContain('kb-tone-accent')
-    expect(count(html, /<section[\s>]/g)).toBe(1)
+  it('draws one band: a block under the section has none of its own', () => {
+    expect(section.match(/^<section[^>]*>/)?.[0]).toContain('kb-tone-surface')
+    expect(section).toMatch(/<div[^>]*data-kb-block="section-form"/)
+    expect(count(section, /<section[\s>]/g)).toBe(1)
   })
 
-  it('keeps the landmarks and one h1, here the first title element', () => {
-    expect(html).toMatch(/<header[^>]*data-kb-block="nav"/)
-    expect(html).toMatch(/<footer[^>]*data-kb-block="footer"/)
-    expect(html).toMatch(/<main[^>]*>(?:(?!<\/main>).)*data-kb-block="signup"/s)
+  it('takes its first title element as the h1 when no block titles the page', async () => {
+    const alone = await render({ slug: 's', path: '/s', blocks: [all.blocks.find(block => block.id === 'section-free')!] })
+    expect(count(alone, /<h1[\s>]/g)).toBe(1)
+    expect(alone).toMatch(/<h1[^>]*data-kb-block="section-title"/)
     expect(count(html, /<h1[\s>]/g)).toBe(1)
-    expect(html).toMatch(/<h1[^>]*data-kb-block="heading"/)
-  })
-
-  it('resolves a shared block referenced in a section', () => {
-    const stored = { slug: 'x', path: '/x', sections: [{ id: 's', kind: 'section' as const, children: [{ ref: 'nav' }] }, { id: 'gone', kind: 'section' as const, children: [{ ref: 'missing' }] }] }
-    const resolved = resolvePage(stored, { blocks: { nav: { id: 'nav', type: 'nav', props: { brand: 'My app' } } } })
-    expect(resolved.sections?.map(section => section.id)).toEqual(['s'])
-    expect(resolved.sections?.[0]?.children?.[0]).toMatchObject({ id: 'nav', type: 'nav' })
   })
 })

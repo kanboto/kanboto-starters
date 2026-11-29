@@ -1371,61 +1371,114 @@
       }
     },
     {
-      "id": "row-two-thirds",
-      "type": "row",
-      "variant": "2-1",
-      "options": {
-        "cards": "last",
-        "valign": "center"
+      "id": "section-free",
+      "type": "section",
+      "settings": {
+        "tone": "surface"
       },
       "props": {
-        "items": [
+        "children": [
           {
-            "kind": "title",
-            "column": "1",
-            "text": "A row built by hand",
-            "size": "l"
-          },
-          {
-            "kind": "text",
-            "column": "1",
-            "text": "A paragraph of supporting text.\nAnd a second one."
-          },
-          {
-            "kind": "button",
-            "column": "1",
-            "link": {
-              "label": "An action",
-              "href": "/somewhere"
-            }
-          },
-          {
-            "kind": "button",
-            "column": "1",
-            "link": {
-              "label": "Another",
-              "href": "/elsewhere"
+            "id": "section-cols",
+            "kind": "columns",
+            "variant": "2-1",
+            "options": {
+              "valign": "center"
             },
-            "style": "outline",
-            "inline": true
-          },
-          {
-            "kind": "image",
-            "column": "2",
-            "image": {
-              "alt": "What the image shows",
-              "ratio": "4:3"
-            }
-          },
-          {
-            "kind": "divider",
-            "column": "2"
-          },
-          {
-            "kind": "text",
-            "column": "4",
-            "text": "An element of a column that no longer exists joins the last.",
-            "size": "s"
+            "columns": [
+              [
+                {
+                  "id": "section-title",
+                  "type": "title",
+                  "options": {
+                    "size": "l"
+                  },
+                  "props": {
+                    "text": "A section built by hand"
+                  }
+                },
+                {
+                  "id": "section-text",
+                  "type": "text",
+                  "props": {
+                    "text": "A paragraph of supporting text.\nAnd a second one."
+                  }
+                },
+                {
+                  "id": "section-actions",
+                  "kind": "card",
+                  "options": {
+                    "tone": "none",
+                    "border": "none",
+                    "padding": "none",
+                    "direction": "inline"
+                  },
+                  "children": [
+                    {
+                      "id": "section-go",
+                      "type": "button",
+                      "props": {
+                        "link": {
+                          "label": "An action",
+                          "href": "/somewhere"
+                        }
+                      }
+                    },
+                    {
+                      "id": "section-more",
+                      "type": "button",
+                      "options": {
+                        "style": "outline"
+                      },
+                      "props": {
+                        "link": {
+                          "label": "Another",
+                          "href": "/elsewhere"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "id": "section-card",
+                  "kind": "card",
+                  "children": [
+                    {
+                      "id": "section-image",
+                      "type": "image",
+                      "props": {
+                        "image": {
+                          "alt": "What the image shows",
+                          "ratio": "4:3"
+                        },
+                        "caption": "A caption"
+                      }
+                    },
+                    {
+                      "id": "section-rule",
+                      "type": "divider"
+                    },
+                    {
+                      "id": "section-form",
+                      "type": "form",
+                      "variant": "plain",
+                      "props": {
+                        "submit": "Send",
+                        "fields": [
+                          {
+                            "label": "Email",
+                            "type": "email",
+                            "required": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            ]
           }
         ]
       }
