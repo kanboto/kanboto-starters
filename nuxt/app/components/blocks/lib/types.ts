@@ -6,6 +6,9 @@ export interface KbLinkField {
   href?: string
   /** An icon of the allowlist (`lib/icons.ts`), shown before the label of a button. */
   icon?: string
+  /** Shown as a button: the look it asks for, when it departs from what its block gives it. */
+  style?: 'primary' | 'outline' | 'link'
+  size?: 'm' | 'l'
 }
 
 export interface KbImageField {

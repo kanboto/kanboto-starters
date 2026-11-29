@@ -384,3 +384,22 @@ describe('the footer', () => {
     expect(count(footer, /data-kb-field="socials"/g)).toBe(2)
   })
 })
+
+describe('a button', () => {
+  const page = (primary: Record<string, unknown>, secondary: Record<string, unknown>): KbPageDocument => ({
+    blocks: [{ id: 'hero-1', type: 'hero', variant: 'centered', props: { title: 'A title', primary, secondary } }],
+  }) as unknown as KbPageDocument
+  const button = (html: string, field: string) => html.match(new RegExp(`<a[^>]*data-kb-field="${field}"[^>]*>`))?.[0] ?? ''
+
+  it('keeps the look its block gives it when the link asks for none', async () => {
+    const html = await render(page({ label: 'Start', href: '/start' }, { label: 'More', href: '/more' }))
+    expect(button(html, 'primary')).toContain('bg-primary')
+    expect(button(html, 'secondary')).toContain('border-border')
+  })
+
+  it('takes its own style and size, the same settings as a button set alone in a section', async () => {
+    const html = await render(page({ label: 'Start', href: '/start', style: 'outline', size: 'm' }, { label: 'More', href: '/more', style: 'primary' }))
+    expect(button(html, 'primary')).toContain('border-border')
+    expect(button(html, 'secondary')).toContain('bg-primary')
+  })
+})

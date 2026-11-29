@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
+import { computed } from 'vue'
 import KbLink from './KbLink.vue'
 import { icon } from './lib/icons'
 import type { KbLinkField } from './lib/types'
@@ -19,14 +20,26 @@ const props = defineProps<{
   compact?: boolean
   class?: HTMLAttributes['class']
 }>()
+
+// A button is the same part everywhere, alone in a section or inside a block: the link carries its own style
+// and size, and the block only gives what it shows without them.
+const look = computed<ButtonVariants['variant']>(() => {
+  const style = props.link?.style
+  return style === 'primary' ? 'default' : style === 'outline' || style === 'link' ? style : props.variant
+})
+const scale = computed<ButtonVariants['size']>(() => {
+  const asked = props.link?.size
+  if (asked === 'l') return 'lg'
+  return asked === 'm' && props.size === 'lg' ? 'default' : props.size
+})
 </script>
 
 <template>
   <Button
     v-if="link?.label"
     as-child
-    :variant="variant"
-    :size="size"
+    :variant="look"
+    :size="scale"
     :class="cn(compact && link.icon && '@max-xl:aspect-square @max-xl:px-0', props.class)"
   >
     <KbLink
