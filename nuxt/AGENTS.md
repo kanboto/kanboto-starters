@@ -119,6 +119,13 @@ Rules in priority order: when two conflict, the first one wins.
   (`usePageContent('<slug>')`) and sets `useSeoMeta()` from its title and description. `pages/index.vue`
   (`home.json`) and `pages/app/items.vue` (`app-items.json`) are the examples: replace their content, keep the
   pattern. `all-blocks.json` holds every block for the tests and is never routed.
+- A page document comes in one of two shapes, and `<KbPage>` renders both. Flat: `blocks`, each block its
+  own full-width band. Tree: `sections`, each a band (`settings`, a `background` image) that holds nodes:
+  containers that nest (`{ "kind": "columns", "variant": "2", "columns": [[…], […]] }`,
+  `{ "kind": "card", "children": […] }`) and leaves, which are blocks of the library or plain elements
+  (`title`, `text`, `image`, `button`, `divider`, `spacer`). Only containers contain; every node has an `id`
+  unique in the page, and a block inside a section has no `settings` of its own. Keep the shape a page
+  already has.
 - A block several pages show lives once in `app/content/shared.json` (`blocks`, by id); a page holds
   `{ "ref": "<id>" }` at its place and `usePageContent()` resolves it. Never copy a shared block into a page.
 - To add a page: write `app/content/pages/<slug>.json`, add `app/pages/<path>.vue` on the model of

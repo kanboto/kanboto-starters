@@ -315,3 +315,80 @@ describe('a free row', async () => {
     expect(count(row, /bg-card/g)).toBe(1)
   })
 })
+
+describe('a page tree', async () => {
+  const page: KbPageDocument = {
+    slug: 'tree',
+    path: '/tree',
+    sections: [
+      { id: 's-nav', kind: 'section', children: [{ id: 'nav', type: 'nav', props: { brand: 'My app' } }] },
+      {
+        id: 'signup',
+        kind: 'section',
+        settings: { tone: 'surface', density: 'spacious' },
+        props: { background: { src: 'https://example.com/b.jpg' } },
+        children: [{
+          id: 'cols',
+          kind: 'columns',
+          variant: '2',
+          columns: [
+            [{
+              id: 'card',
+              kind: 'card',
+              children: [
+                { id: 'heading', type: 'title', options: { size: 'l' }, props: { text: 'Create your account' } },
+                { id: 'form', type: 'form', settings: { tone: 'accent' }, props: { submit: 'Create', fields: [{ label: 'Email', type: 'email' }] } },
+                {
+                  id: 'inner',
+                  kind: 'columns',
+                  variant: '2',
+                  columns: [[{ id: 'a', type: 'button', props: { link: { label: 'One', href: '/one' } } }], [{ id: 'b', type: 'text', props: { text: 'Two' } }]],
+                },
+              ],
+            }],
+            [{ id: 'picture', type: 'image', props: { image: { src: 'https://example.com/a.jpg', alt: 'A' }, caption: 'A caption' } }],
+          ],
+        }],
+      },
+      { id: 's-foot', kind: 'section', children: [{ id: 'footer', type: 'footer', props: { brand: 'My app' } }] },
+    ],
+  }
+  const html = await render(page)
+
+  it('marks every node with its id, containers and leaves alike, in the order of the page', () => {
+    const ids = [...html.matchAll(/data-kb-block="([^"]+)"/g)].map(([, id]) => id)
+    expect(ids).toEqual(['nav', 'signup', 'cols', 'card', 'heading', 'form', 'inner', 'a', 'b', 'picture', 'footer'])
+  })
+
+  it('nests containers: a card in a column, columns in that card', () => {
+    const card = html.slice(html.indexOf('data-kb-block="card"'), html.indexOf('data-kb-block="picture"'))
+    expect(card).toContain('data-kb-block="form"')
+    expect(card).toContain('data-kb-block="inner"')
+    // The two columns inside the card, then the second column of the outer row, which holds the image.
+    expect(count(card, /data-kb-column=/g)).toBe(3)
+  })
+
+  it('draws one band per section: a block under it has none of its own', () => {
+    const section = html.match(/<section[^>]*data-kb-block="signup"[^>]*>/)?.[0] ?? ''
+    expect(section).toContain('kb-tone-surface')
+    expect(section).toContain('py-16')
+    expect(html).toMatch(/<div[^>]*data-kb-block="form"/)
+    expect(html).not.toContain('kb-tone-accent')
+    expect(count(html, /<section[\s>]/g)).toBe(1)
+  })
+
+  it('keeps the landmarks and one h1, here the first title element', () => {
+    expect(html).toMatch(/<header[^>]*data-kb-block="nav"/)
+    expect(html).toMatch(/<footer[^>]*data-kb-block="footer"/)
+    expect(html).toMatch(/<main[^>]*>(?:(?!<\/main>).)*data-kb-block="signup"/s)
+    expect(count(html, /<h1[\s>]/g)).toBe(1)
+    expect(html).toMatch(/<h1[^>]*data-kb-block="heading"/)
+  })
+
+  it('resolves a shared block referenced in a section', () => {
+    const stored = { slug: 'x', path: '/x', sections: [{ id: 's', kind: 'section' as const, children: [{ ref: 'nav' }] }, { id: 'gone', kind: 'section' as const, children: [{ ref: 'missing' }] }] }
+    const resolved = resolvePage(stored, { blocks: { nav: { id: 'nav', type: 'nav', props: { brand: 'My app' } } } })
+    expect(resolved.sections?.map(section => section.id)).toEqual(['s'])
+    expect(resolved.sections?.[0]?.children?.[0]).toMatchObject({ id: 'nav', type: 'nav' })
+  })
+})

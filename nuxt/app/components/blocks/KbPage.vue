@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { computed, provide } from 'vue'
-import { H1_BLOCK, LEAD_IMAGE, PAGE_PATH } from './lib/block'
+import KbBand from './KbBand.vue'
+import { H1_BLOCK, LEAD_IMAGE, PAGE_PATH, SECTION_MAP } from './lib/block'
 import { text } from './lib/fields'
 import { useLabels } from './lib/labels'
 import { cn, focusRing } from './lib/utils'
-import type { KbBlock, KbPageDocument } from './lib/types'
+import type { KbBlock, KbNode, KbPageDocument, KbSectionNode } from './lib/types'
 import KbAppNav from './sections/KbAppNav.vue'
 import KbContent from './sections/KbContent.vue'
 import KbCta from './sections/KbCta.vue'
@@ -61,12 +62,37 @@ const SECTIONS: Record<string, Component> = {
 const TOP = ['nav', 'app-nav']
 const TITLES = ['hero', 'page-header']
 
-const blocks = computed(() => props.page.blocks ?? [])
-const titled = (block: KbBlock) => text(block.props, 'title') !== ''
+const BARS = [...TOP, 'footer']
+provide(SECTION_MAP, SECTIONS)
 
-// Exactly one `h1`: the hero's or the page header's title, else the first title of the page.
+// What the page stacks, band by band. A flat page: its blocks, each one its own band. A page tree: its
+// sections; a section that only holds a bar (navigation, footer) is that bar, which draws its own band.
+interface Band { id: string, type: string, block?: KbBlock, section?: KbSectionNode }
+const isLeaf = (node: KbNode): node is KbBlock => !('kind' in node)
+const bands = computed<Band[]>(() => {
+  if (!props.page.sections) return (props.page.blocks ?? []).map(block => ({ id: block.id, type: block.type, block }))
+  return props.page.sections.map((section) => {
+    const only = section.children?.length === 1 ? section.children[0] : undefined
+    return only && isLeaf(only) && BARS.includes(only.type)
+      ? { id: only.id, type: only.type, block: { ...only, settings: section.settings } }
+      : { id: section.id, type: 'section', section }
+  })
+})
+// The blocks and elements of the page, in reading order, whatever its shape.
+function leavesOf(nodes: KbNode[]): KbBlock[] {
+  return nodes.flatMap((node) => {
+    if (isLeaf(node)) return [node]
+    return leavesOf(node.kind === 'columns' ? (node.columns ?? []).flat() : node.children ?? [])
+  })
+}
+const blocks = computed(() => bands.value.flatMap(band => (band.block ? [band.block] : leavesOf(band.section?.children ?? []))))
+const titled = (block: KbBlock) => text(block.props, 'title') !== '' && !BARS.includes(block.type)
+
+// Exactly one `h1`: the hero's or the page header's title, else the first title of the page (a block's, or a
+// title element's).
 provide(H1_BLOCK, computed(() =>
-  (blocks.value.find(block => TITLES.includes(block.type) && titled(block)) ?? blocks.value.find(titled))?.id,
+  (blocks.value.find(block => TITLES.includes(block.type) && titled(block))
+    ?? blocks.value.find(block => titled(block) || (block.type === 'title' && text(block.props, 'text') !== '')))?.id,
 ))
 provide(PAGE_PATH, computed(() => props.page.path))
 // The first image of the page is its largest paint: that block loads it first.
@@ -77,18 +103,18 @@ const labels = useLabels()
 
 // Landmarks, without changing the order: the leading navigation, the trailing footer, `main` between them.
 const start = computed(() => {
-  const index = blocks.value.findIndex(block => !TOP.includes(block.type))
-  return index === -1 ? blocks.value.length : index
+  const index = bands.value.findIndex(band => !TOP.includes(band.type))
+  return index === -1 ? bands.value.length : index
 })
 const end = computed(() => {
-  let index = blocks.value.length
-  while (index > start.value && blocks.value[index - 1]!.type === 'footer') index--
+  let index = bands.value.length
+  while (index > start.value && bands.value[index - 1]!.type === 'footer') index--
   return index
 })
-const top = computed(() => blocks.value.slice(0, start.value))
-const main = computed(() => blocks.value.slice(start.value, end.value))
-const bottom = computed(() => blocks.value.slice(end.value))
-const sidebar = computed(() => top.value.some(block => block.type === 'app-nav' && block.variant !== 'topbar'))
+const top = computed(() => bands.value.slice(0, start.value))
+const main = computed(() => bands.value.slice(start.value, end.value))
+const bottom = computed(() => bands.value.slice(end.value))
+const sidebar = computed(() => top.value.some(band => band.type === 'app-nav' && band.block?.variant !== 'topbar'))
 
 const section = (block: KbBlock) => SECTIONS[block.type] ?? KbCustom
 </script>
@@ -105,10 +131,10 @@ const section = (block: KbBlock) => SECTIONS[block.type] ?? KbCustom
     >{{ labels.skip }}</a>
     <div :class="sidebar && '@5xl:grid @5xl:grid-cols-[auto_minmax(0,1fr)] @5xl:items-start'">
       <component
-        :is="section(block)"
-        v-for="block in top"
-        :key="block.id"
-        :block="block"
+        :is="section(band.block!)"
+        v-for="band in top"
+        :key="band.id"
+        :block="band.block"
       />
       <div class="min-w-0">
         <main
@@ -117,18 +143,26 @@ const section = (block: KbBlock) => SECTIONS[block.type] ?? KbCustom
           tabindex="-1"
           class="outline-none"
         >
-          <component
-            :is="section(block)"
-            v-for="block in main"
-            :key="block.id"
-            :block="block"
-          />
+          <template
+            v-for="band in main"
+            :key="band.id"
+          >
+            <KbBand
+              v-if="band.section"
+              :section="band.section"
+            />
+            <component
+              :is="section(band.block)"
+              v-else-if="band.block"
+              :block="band.block"
+            />
+          </template>
         </main>
         <component
-          :is="section(block)"
-          v-for="block in bottom"
-          :key="block.id"
-          :block="block"
+          :is="section(band.block!)"
+          v-for="band in bottom"
+          :key="band.id"
+          :block="band.block"
         />
       </div>
     </div>
