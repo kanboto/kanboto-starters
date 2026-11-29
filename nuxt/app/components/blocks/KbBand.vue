@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue'
 import KbNode from './KbNode.vue'
-import { EMBEDDED } from './lib/block'
+import { EMBEDDED, useShown } from './lib/block'
 import type { KbBlock, KbNode as KbNodeData } from './lib/types'
 import { cn } from './lib/utils'
 import KbSection from './sections/KbSection.vue'
@@ -15,7 +15,8 @@ const props = defineProps<{
 
 provide(EMBEDDED, true)
 const GAPS: Record<string, string> = { tight: 'gap-5', normal: 'gap-10 @3xl:gap-14', wide: 'gap-16 @3xl:gap-24' }
-const nodes = computed(() => (Array.isArray(props.block.props?.children) ? props.block.props.children as KbNodeData[] : []))
+const shown = useShown()
+const nodes = computed(() => shown(Array.isArray(props.block.props?.children) ? props.block.props.children as KbNodeData[] : []))
 </script>
 
 <template>

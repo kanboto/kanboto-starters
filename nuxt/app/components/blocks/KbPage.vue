@@ -2,7 +2,7 @@
 import type { Component } from 'vue'
 import { computed, provide } from 'vue'
 import KbBand from './KbBand.vue'
-import { H1_BLOCK, LEAD_IMAGE, PAGE_PATH, SECTION_MAP } from './lib/block'
+import { H1_BLOCK, LEAD_IMAGE, PAGE_PATH, SECTION_MAP, useShown } from './lib/block'
 import { text } from './lib/fields'
 import { useLabels } from './lib/labels'
 import { cn, focusRing } from './lib/utils'
@@ -61,12 +61,15 @@ const SECTIONS: Record<string, Component> = {
 const TOP = ['nav', 'app-nav']
 const TITLES = ['hero', 'page-header']
 
-const blocks = computed(() => props.page.blocks ?? [])
+const shown = useShown()
+const blocks = computed(() => shown(props.page.blocks ?? []))
 provide(SECTION_MAP, SECTIONS)
 
 // What the page reads in order: its blocks, and for a section the blocks and elements it holds, at any depth.
+// A hidden node and what it holds are not read.
 function leavesOf(nodes: KbNode[]): KbBlock[] {
   return nodes.flatMap((node) => {
+    if (node.hidden) return []
     if ('kind' in node) return leavesOf(node.kind === 'columns' ? (node.columns ?? []).flat() : node.children ?? [])
     return node.type === 'section' && Array.isArray(node.props?.children) ? leavesOf(node.props.children as KbNode[]) : [node]
   })

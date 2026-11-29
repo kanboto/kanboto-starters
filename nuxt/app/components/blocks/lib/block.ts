@@ -1,5 +1,5 @@
-import type { Component, ComputedRef, InjectionKey } from 'vue'
-import { computed, inject } from 'vue'
+import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
+import { computed, inject, unref } from 'vue'
 import type { KbBlock, KbItem } from './types'
 
 /** Id of the block whose title is the page's `h1`, provided by `KbPage`. */
@@ -16,6 +16,13 @@ export const EMBEDDED: InjectionKey<boolean> = Symbol('kb:embedded')
 
 /** Block type → component, provided by `KbPage` to the nodes of a section. */
 export const SECTION_MAP: InjectionKey<Record<string, Component>> = Symbol('kb:sections')
+
+/** The nodes of a list that render: a hidden one is kept in the page but left out. The page workshop
+ * (`kb:editing`) renders them all, and marks the hidden ones itself. */
+export function useShown(): <T extends { hidden?: boolean }>(nodes: T[]) => T[] {
+  const editing = inject<boolean | Ref<boolean>>('kb:editing', false)
+  return nodes => (unref(editing) ? nodes : nodes.filter(node => !node.hidden))
+}
 
 /** Whether this block carries the page's first image. */
 export function useLeadImage(block: () => KbBlock): ComputedRef<boolean> {

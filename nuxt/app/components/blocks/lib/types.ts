@@ -54,6 +54,8 @@ export interface KbBlock {
   settings?: KbSettings
   options?: Record<string, string | undefined>
   props?: KbItem
+  /** Kept in the page but not rendered: hidden, not deleted. True of any node of a tree as well. */
+  hidden?: boolean
 }
 
 /** A shared block at its place in a stored page: its content lives once, in `app/content/shared.json`. */
@@ -82,6 +84,7 @@ export interface KbColumnsNode {
   options?: Record<string, string | undefined>
   /** One list of nodes per column. */
   columns?: KbNode[][]
+  hidden?: boolean
 }
 
 export interface KbCardNode {
@@ -89,6 +92,7 @@ export interface KbCardNode {
   kind: 'card'
   options?: Record<string, string | undefined>
   children?: KbNode[]
+  hidden?: boolean
 }
 
 /** A leaf is a block: one of the library (`form`, `pricing`…) or an element (`title`, `text`, `image`,

@@ -1528,6 +1528,16 @@
             "href": "/somewhere"
           }
         ],
+        "socials": [
+          {
+            "network": "linkedin",
+            "href": "https://example.com/in/my-app"
+          },
+          {
+            "network": "github",
+            "href": "https://example.com/my-app"
+          }
+        ],
         "legal": "© My app. All rights reserved."
       }
     }

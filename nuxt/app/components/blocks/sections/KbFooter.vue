@@ -5,7 +5,7 @@ import { containerClass, useVariant } from '../lib/block'
 import { items, text } from '../lib/fields'
 import { useLabels } from '../lib/labels'
 import type { KbBlock } from '../lib/types'
-import { cn, textLink } from '../lib/utils'
+import { cn, focusRing, textLink } from '../lib/utils'
 import KbSection from './KbSection.vue'
 
 const props = defineProps<{
@@ -16,6 +16,20 @@ const labels = useLabels()
 const variant = useVariant(() => props.block, ['simple', 'columns'])
 const fields = computed(() => props.block.props)
 const links = computed(() => items(fields.value, 'links').filter(item => text(item, 'label')))
+// The profiles of the site on social networks, named in words: a network's name is the same in every language.
+const NETWORKS: Record<string, string> = {
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  x: 'X',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  github: 'GitHub',
+  mastodon: 'Mastodon',
+  bluesky: 'Bluesky',
+  threads: 'Threads',
+}
+const socials = computed(() => items(fields.value, 'socials').filter(item => NETWORKS[text(item, 'network')] && text(item, 'href')))
 </script>
 
 <template>
@@ -71,6 +85,27 @@ const links = computed(() => items(fields.value, 'links').filter(item => text(it
           </ul>
         </nav>
       </div>
+      <ul
+        v-if="socials.length"
+        role="list"
+        :aria-label="labels.socials"
+        class="flex flex-wrap gap-2"
+      >
+        <li
+          v-for="(item, index) in socials"
+          :key="index"
+          data-kb-field="socials"
+          :data-kb-item="index"
+        >
+          <KbLink
+            :href="text(item, 'href')"
+            rel="me noopener"
+            :class="cn('inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:border-foreground/40 hover:text-foreground pointer-coarse:min-h-11', focusRing)"
+          >
+            {{ NETWORKS[text(item, 'network')] }}
+          </KbLink>
+        </li>
+      </ul>
       <div
         v-if="text(fields, 'legal') || block.options?.top === 'yes'"
         :class="cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-muted-foreground', variant === 'columns' && 'border-t border-border pt-6')"

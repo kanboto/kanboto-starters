@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import KbElement from './KbElement.vue'
-import { SECTION_MAP } from './lib/block'
+import { SECTION_MAP, useShown } from './lib/block'
 import type { KbBlock, KbCardNode, KbColumnsNode, KbNode } from './lib/types'
 import { cn } from './lib/utils'
 
@@ -34,6 +34,7 @@ const TONES: Record<string, string> = {
 const PADDINGS: Record<string, string> = { none: '', s: 'p-4', m: 'p-6 @3xl:p-8', l: 'p-8 @3xl:p-12' }
 
 const sections = inject(SECTION_MAP, {})
+const shown = useShown()
 const columns = computed(() => ('kind' in props.node && props.node.kind === 'columns' ? props.node as KbColumnsNode : undefined))
 const card = computed(() => ('kind' in props.node && props.node.kind === 'card' ? props.node as KbCardNode : undefined))
 const leaf = computed(() => (columns.value || card.value ? undefined : props.node as KbBlock))
@@ -61,7 +62,7 @@ const layout = computed(() => LAYOUTS[columns.value?.variant ?? '2'] ?? LAYOUTS[
       class="flex min-w-0 flex-col gap-5"
     >
       <KbNode
-        v-for="child in column"
+        v-for="child in shown(column)"
         :key="child.id"
         :node="child"
       />
@@ -83,7 +84,7 @@ const layout = computed(() => LAYOUTS[columns.value?.variant ?? '2'] ?? LAYOUTS[
     )"
   >
     <KbNode
-      v-for="child in card.children ?? []"
+      v-for="child in shown(card.children ?? [])"
       :key="child.id"
       :node="child"
     />

@@ -20,6 +20,7 @@ export const defaultLabels = {
   featured: 'Recommended',
   custom: 'Custom block',
   backToTop: 'Back to top',
+  socials: 'Social networks',
 }
 
 export type KbLabels = typeof defaultLabels

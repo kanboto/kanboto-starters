@@ -339,3 +339,48 @@ describe('a section built by hand', async () => {
     expect(count(html, /<h1[\s>]/g)).toBe(1)
   })
 })
+
+describe('a hidden node', () => {
+  const page: KbPageDocument = {
+    slug: 'h',
+    path: '/h',
+    blocks: [
+      { id: 'hero-1', type: 'hero', hidden: true, props: { title: 'Hidden' } },
+      {
+        id: 'section-1',
+        type: 'section',
+        props: {
+          children: [
+            { id: 'card-1', kind: 'card', hidden: true, children: [{ id: 'text-1', type: 'text', props: { text: 'Inside' } }] },
+            { id: 'title-1', type: 'title', props: { text: 'Shown' } },
+          ],
+        },
+      },
+    ],
+  }
+
+  it('is left out of the page with what it holds, and the h1 goes to the first title that shows', async () => {
+    const html = await render(page)
+    expect(html).not.toContain('data-kb-block="hero-1"')
+    expect(html).not.toContain('data-kb-block="card-1"')
+    expect(html).not.toContain('Inside')
+    expect(html).toMatch(/<h1[^>]*data-kb-block="title-1"/)
+  })
+
+  it('still renders in the page workshop, where it can be shown again', async () => {
+    const html = await render(page, { 'kb:editing': true })
+    expect(html).toContain('data-kb-block="hero-1"')
+    expect(html).toContain('data-kb-block="card-1"')
+  })
+})
+
+describe('the footer', () => {
+  it('names the social networks of the site in words, each a link to its profile', async () => {
+    const html = await render(all)
+    const footer = html.match(/<footer[^>]*data-kb-block="footer-columns".*?<\/footer>/s)?.[0] ?? ''
+    const link = footer.match(/<a[^>]*>(?:<!--.*?-->)?LinkedIn/)?.[0] ?? ''
+    expect(link).toContain('href="https://example.com/in/my-app"')
+    expect(link).toContain('rel="me noopener"')
+    expect(count(footer, /data-kb-field="socials"/g)).toBe(2)
+  })
+})
