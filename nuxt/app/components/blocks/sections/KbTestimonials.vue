@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import KbImage from '../KbImage.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
-import { useVariant } from '../lib/block'
+import { itemToneClass, useVariant } from '../lib/block'
 import { flag, image, items, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
 import { cn } from '../lib/utils'
@@ -38,7 +38,7 @@ const list = computed(() => items(props.block.props, 'items').filter(item => tex
           as="figure"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="variant === 'grid' ? cn('justify-between gap-6', flag(item, 'featured') && 'outline-2 -outline-offset-2 outline-primary') : 'flex flex-col items-center gap-6 text-center'"
+          :class="variant === 'grid' ? cn('justify-between gap-6', flag(item, 'featured') && 'outline-2 -outline-offset-2 outline-primary', itemToneClass(item)) : 'flex flex-col items-center gap-6 text-center'"
         >
           <blockquote
             data-kb-field="quote"

@@ -7,7 +7,8 @@ import { cn } from './lib/utils'
 
 // One node of a page tree, under its section. A container (columns, a card) renders its own nodes, at any
 // depth; a leaf renders as its block of the library, or as a plain element. Every node carries the same
-// markers as a block (`data-kb-block`, its id): the workshop selects the deepest one under the pointer.
+// markers as a block (`data-kb-block`, its id): the workshop selects the deepest one under the pointer. What
+// holds a list of nodes says which one (`data-kb-list`, `<id>:<column>`): the workshop adds into it.
 defineOptions({ name: 'KbNode' })
 
 const props = defineProps<{
@@ -56,6 +57,7 @@ const layout = computed(() => LAYOUTS[columns.value?.variant ?? '2'] ?? LAYOUTS[
       v-for="(column, index) in columns.columns ?? []"
       :key="index"
       :data-kb-column="index + 1"
+      :data-kb-list="`${columns.id}:${index}`"
       class="flex min-w-0 flex-col gap-5"
     >
       <KbNode
@@ -69,6 +71,7 @@ const layout = computed(() => LAYOUTS[columns.value?.variant ?? '2'] ?? LAYOUTS[
     v-else-if="card"
     :data-kb-block="card.id"
     data-kb-kind="card"
+    :data-kb-list="`${card.id}:0`"
     :class="cn(
       'flex min-w-0 gap-5 rounded-(--radius-lg)',
       card.options?.direction === 'inline' ? 'flex-wrap items-center gap-x-4 gap-y-3' : 'flex-col',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
-import { useVariant } from '../lib/block'
+import { itemToneClass, useVariant } from '../lib/block'
 import { flag, items, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
 import { cn } from '../lib/utils'
@@ -47,7 +47,7 @@ const figure = computed(() => (props.block.options?.size === 'xlarge' ? 'text-3x
           as="li"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="cn('flex flex-col gap-1', variant === 'row' && 'items-center px-4 text-center')"
+          :class="cn('flex flex-col gap-1', variant === 'row' ? 'items-center px-4 text-center' : itemToneClass(item))"
         >
           <strong
             v-if="text(item, 'value')"

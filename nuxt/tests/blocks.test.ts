@@ -286,6 +286,13 @@ describe('the options of a block', () => {
     expect(count(table, /scope="col"/g)).toBe(3)
   })
 
+  it('gives one card of a list a tone of its own', async () => {
+    const points = [{ title: 'One', tone: 'accent' }, { title: 'Two' }]
+    const cards = await render({ blocks: [block('features', { variant: 'cards', props: { items: points } })] })
+    expect(count(cards, /kb-tone-accent/g)).toBe(1)
+    expect(await render({ blocks: [block('features', { variant: 'grid', props: { items: points } })] })).not.toContain('kb-tone-accent')
+  })
+
   it('shows the unit of a figure, a note under the offers and the action of an empty state', async () => {
     const html = await render({ blocks: [
       block('stats', { options: { columns: '3', size: 'xlarge' }, props: { items: [{ value: '12', unit: 'min', label: 'Saved', featured: true }], source: 'Survey, 2026' } }),

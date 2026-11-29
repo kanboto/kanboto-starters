@@ -1,6 +1,6 @@
 import type { Component, ComputedRef, InjectionKey } from 'vue'
 import { computed, inject } from 'vue'
-import type { KbBlock } from './types'
+import type { KbBlock, KbItem } from './types'
 
 /** Id of the block whose title is the page's `h1`, provided by `KbPage`. */
 export const H1_BLOCK: InjectionKey<ComputedRef<string | undefined>> = Symbol('kb:h1')
@@ -104,6 +104,16 @@ const COLUMNS: Record<string, string> = {
   2: '@2xl:grid-cols-2',
   3: '@2xl:grid-cols-2 @5xl:grid-cols-3',
   4: '@2xl:grid-cols-2 @5xl:grid-cols-4',
+}
+
+const ITEM_TONES: Record<string, string> = {
+  accent: 'kb-tone-accent bg-background text-foreground',
+  inverse: 'kb-tone-inverse bg-background text-foreground',
+}
+
+/** `tone` of one entry of a list shown as cards: that card alone takes a colour of the charter. */
+export function itemToneClass(item: KbItem): string {
+  return ITEM_TONES[typeof item.tone === 'string' ? item.tone : ''] ?? ''
 }
 
 /** `options.columns` as a grid that stacks in a narrow container. */

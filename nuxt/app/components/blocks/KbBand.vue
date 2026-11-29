@@ -23,7 +23,10 @@ const nodes = computed(() => (Array.isArray(props.block.props?.children) ? props
     :block="block"
     band
   >
-    <div :class="cn('flex flex-col', GAPS[block.options?.gap ?? 'normal'] ?? GAPS.normal)">
+    <div
+      :data-kb-list="`${block.id}:0`"
+      :class="cn('flex flex-col', GAPS[block.options?.gap ?? 'normal'] ?? GAPS.normal)"
+    >
       <KbNode
         v-for="node in nodes"
         :key="node.id"

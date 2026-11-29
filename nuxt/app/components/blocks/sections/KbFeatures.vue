@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import KbLink from '../KbLink.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
-import { columnsClass, useItemHeading, useVariant } from '../lib/block'
+import { columnsClass, itemToneClass, useItemHeading, useVariant } from '../lib/block'
 import { items, link, text } from '../lib/fields'
 import { icon } from '../lib/icons'
 import type { KbBlock } from '../lib/types'
@@ -49,7 +49,7 @@ const marker = computed(() => {
           as="li"
           data-kb-field="items"
           :data-kb-item="index"
-          :class="variant === 'list' ? 'flex gap-4 py-6 first:pt-0 last:pb-0' : 'flex flex-col gap-4'"
+          :class="variant === 'list' ? 'flex gap-4 py-6 first:pt-0 last:pb-0' : cn('flex flex-col gap-4', variant === 'cards' && itemToneClass(item))"
         >
           <span
             v-if="marker === 'number'"

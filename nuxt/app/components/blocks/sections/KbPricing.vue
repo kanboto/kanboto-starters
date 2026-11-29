@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Check } from 'lucide-vue-next'
 import KbAction from '../KbAction.vue'
 import KbSectionHeader from '../KbSectionHeader.vue'
-import { useItemHeading, useVariant } from '../lib/block'
+import { itemToneClass, useItemHeading, useVariant } from '../lib/block'
 import { flag, items, lines, link, text } from '../lib/fields'
 import type { KbBlock } from '../lib/types'
 import { useLabels } from '../lib/labels'
@@ -49,6 +49,7 @@ const labels = useLabels()
             variant === 'cards' && '@3xl:row-span-4 @3xl:grid @3xl:grid-rows-subgrid',
             variant === 'single' && '@3xl:grid @3xl:grid-cols-2 @3xl:gap-10',
             flag(item, 'featured') && 'border-primary shadow-(--shadow-md) outline-1 outline-primary',
+            itemToneClass(item),
           )"
         >
           <div :class="variant === 'cards' ? 'flex flex-col gap-6 @3xl:contents' : 'flex flex-col gap-6'">
