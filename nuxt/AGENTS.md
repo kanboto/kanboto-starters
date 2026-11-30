@@ -167,8 +167,9 @@ Rules in priority order: when two conflict, the first one wins.
   from that address. The framing headers are set by the platform, in front of the site: never set
   `X-Frame-Options` or `frame-ancestors`.
 - Audience is measured by Kanboto, without cookies: page views and clicks on links and buttons are reported on
-  their own. Add no analytics tool, no tracking code and no cookie banner for it. A legal page says so: an
-  audience measurement without cookies, no advertising tracker.
+  their own. Add no analytics tool, no tracking code and no cookie banner for it. The legal pages announce it,
+  with the words and the link to Kanboto that the page content gives: keep both, never write that the site
+  measures nothing.
 - Clicks are counted per link. A link or a button rendered by a block is identified on its own (its block and
   its field): nothing to add. One you write yourself, outside the blocks, needs a `data-kb-track`, unique in its
   page: a short kebab-case name that says what the visitor is after, not what the label reads (`contact`, not
