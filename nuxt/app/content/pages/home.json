@@ -14,7 +14,7 @@
         "eyebrow": "Shared work, in one place",
         "title": "Keep every item on track",
         "subtitle": "One shared list for what your team has to do, who owns it and where it stands. No status meeting needed to find out.",
-        "primary": { "label": "Get started", "href": "/app/items" },
+        "primary": { "label": "Get started", "href": "#steps-1" },
         "secondary": { "label": "See how it works", "href": "#steps-1" },
         "image": {
           "alt": "The list of items, each with its owner and its status",
@@ -83,7 +83,7 @@
       "props": {
         "title": "Start with your first item",
         "text": "It takes less time than writing the status update.",
-        "primary": { "label": "Get started", "href": "/app/items" }
+        "primary": { "label": "Get started", "href": "#steps-1" }
       }
     },
     { "ref": "footer" }

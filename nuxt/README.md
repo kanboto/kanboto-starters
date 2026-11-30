@@ -60,7 +60,9 @@ environment.
 | `NUXT_PUBLIC_SITE_URL` | `http://localhost:8080` | Public address of the site: canonical addresses, sitemap, structured data |
 | `NUXT_PUBLIC_SITE_INDEXABLE` | `false` | `true` lets search engines index the site; set in production only |
 | `NUXT_PUBLIC_SITE_DEFAULT_LOCALE` | `en` | Language of the pages (`<html lang>`, `og:locale`) |
-| `NUXT_PUBLIC_KANBOTO_INSPECT_ORIGIN` | empty | Origin of Kanboto's page workshop, the only one allowed to frame the site and inspect its blocks. Kanboto sets it outside production only; empty, the site cannot be framed |
+| `NUXT_PUBLIC_KANBOTO_URL` | empty | Kanboto's address. Every page loads its one script from there (`kanboto.js`), which loads the inspector of the page workshop when the page is framed and the audience measurement otherwise. Kanboto sets it; empty, no script |
+| `NUXT_PUBLIC_KANBOTO_DEMO` | `false` | Demo mode: with `?kb_demo=1` in the address, `useApi()` answers from `app/demo/fixtures.ts` instead of the backend, without sign-in. Kanboto sets it outside production only |
+| `NUXT_PUBLIC_KANBOTO_AUDIENCE_URL`, `_SITE` | empty | Audience measurement without cookies: collection address and site, handed to `kanboto.js`. Page views and clicks on links and buttons are reported on their own. Kanboto sets them |
 | `NUXT_APP_SECRET` | a development value | Signs the share image addresses: at least 32 characters, stable, one per environment. Without it, share images answer `500` |
 
 The application's settings are Nuxt's [runtime config](https://nuxt.com/docs/guide/going-further/runtime-config):
@@ -144,10 +146,11 @@ useSeoMeta({ title: page.title, description: page.description, ogTitle: page.tit
   visible keyboard focus, 44px targets under a finger.
 
 Every section carries `data-kb-block` and `data-kb-type`, every field `data-kb-field`. When
-`NUXT_PUBLIC_KANBOTO_INSPECT_ORIGIN` is set, Kanboto's page workshop may show the site in a frame
-(`Content-Security-Policy: frame-ancestors <origin>`) and `app/plugins/kanboto-inspect.client.ts` tells it,
-through `postMessage` to that origin only, which block is under the pointer. Unset, every response carries
-`X-Frame-Options: DENY` and the plugin does nothing.
+`NUXT_PUBLIC_KANBOTO_URL` is set, `server/plugins/kanboto.ts` adds to every page the tag of `kanboto.js`, a script
+served by Kanboto. Framed by Kanboto's page workshop, it loads the inspector that tells the workshop, through
+`postMessage` to that origin only, what is under an area of the page. Unset, no tag. Who may frame the site is not decided here: the platform
+sets the framing headers in front of the site (the workshop alone outside production, the site's own origin
+in production).
 
 ## Graceful shutdown
 
@@ -174,7 +177,6 @@ which bundles the few dependencies it uses. The image runs on a read-only filesy
 | Path | Purpose |
 |---|---|
 | `/` | Home page, rendered on the server from `app/content/pages/home.json` |
-| `/app/items` | Example screen of the signed-in area, rendered in the browser |
 | `/robots.txt`, `/sitemap.xml` | For search engines, built at runtime from the site's address |
 | `/_og/…` | Share images, drawn on demand from signed addresses |
 | `/healthz` | Liveness: the server responds |
@@ -196,19 +198,18 @@ app/
 ├── assets/css/tailwind.css     Tailwind, its theme mapped onto shadcn's variables
 ├── components/blocks/             Block library: KbPage, sections/ (one per block type), ui/ (shadcn-vue), blocks.css
 ├── components/OgImage/         Template of the share image
-├── content/pages/              Pages as data: home.json, app-items.json (examples), all-blocks.json (tests only)
-├── pages/                      Routes: index.vue and app/items.vue render their page document
+├── content/pages/              Pages as data: home.json (example), all-blocks.json (tests only)
+├── pages/                      Routes: index.vue renders its page document
 ├── content/shared.json         Blocks several pages show, written once (navigation, footer…)
 ├── composables/usePageContent.ts   Loads a page document by slug, shared blocks in place
 ├── composables/useApi.ts       Client for the backend API, configured at runtime
-├── plugins/kanboto-inspect.client.ts   Inspector for Kanboto's page workshop, off unless configured
 └── plugins/route-pattern.server.ts   Hands the matched page's pattern to the server, for logs and metrics
 server/
 ├── routes/                     healthz, readyz and metrics endpoints
 ├── plugins/observability.ts    Request id, request log and metrics, error log, JSON console
 ├── plugins/shutdown.ts         Drain phase and Nitro's graceful shutdown
+├── plugins/kanboto.ts          Tag of Kanboto's one script: page workshop inspector, audience measurement
 ├── plugins/site.ts             The application's name as the site's name, for search engines
-├── plugins/frame.ts            Who may frame the site: nobody, or Kanboto's page workshop when configured
 └── lib/                        Settings, JSON logging, Prometheus metrics, process state
 shared/types/                   Types shared by the app and the server
 nuxt.config.ts                  Nuxt configuration and runtime config defaults

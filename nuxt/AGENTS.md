@@ -72,8 +72,12 @@ Rules in priority order: when two conflict, the first one wins.
 
 ### Pages
 
-- A page is a document, `app/content/pages/<slug>.json`, rendered by `<KbPage :page>`; its route file only
-  loads it with `usePageContent()` and sets `useSeoMeta()` from its `title` and `description`.
+- A page whose ticket hands no page document (`.kanboto/pages/` holds none for it) is yours to build: use the
+  block library where it helps, your own components where it does not. Every other rule (design tokens, search
+  engines, signed-in area, demo mode) still applies to it.
+- A page validated in Kanboto is a document, `app/content/pages/<slug>.json`, rendered by `<KbPage :page>`;
+  its route file only loads it with `usePageContent()` and sets `useSeoMeta()` from its `title` and
+  `description`.
 - A block shown on several pages (navigation, footer, a shared call to action) is written once in
   `app/content/shared.json`; a page holds only `{"ref": "<id>"}` at its place and `usePageContent()` resolves
   it. Change the shared file, never copy a shared block into a page.
@@ -102,6 +106,12 @@ Rules in priority order: when two conflict, the first one wins.
   registered in `KbPage`, never as markup in the page.
 - Application blocks (`list`, `table`, `detail`, `form`) get their real data by building the block's `props`
   from `useApi()`, with loading, empty and error states; the document's items are examples.
+- Demo mode (`useDemo()`, on with `?kb_demo=1` where Kanboto enables it) shows the site with made-up data and
+  no sign-in: `useApi()` then answers from `app/demo/fixtures.ts` and calls nothing. Every call a page makes
+  has its fixture there, updated in the same pull request as the page; the data is invented, never a real
+  name, address or credential.
+- The backend is reached through `useApi()` only, and every navigation guard or permission check lets
+  everything through when `useDemo()` is true: in demo mode every page opens, filled, without a session.
 
 ### Commands
 
@@ -117,8 +127,8 @@ Rules in priority order: when two conflict, the first one wins.
 - Pages are data. A page is a document of `app/content/pages/<slug>.json` (`slug`, `path`, `title`,
   `description`, `blocks`), rendered block by block by `<KbPage :page>`; its route file only loads it
   (`usePageContent('<slug>')`) and sets `useSeoMeta()` from its title and description. `pages/index.vue`
-  (`home.json`) and `pages/app/items.vue` (`app-items.json`) are the examples: replace their content, keep the
-  pattern. `all-blocks.json` holds every block for the tests and is never routed.
+  (`home.json`) is the example: replace its content, keep the pattern. A page of the signed-in area is a
+  route under `pages/app/`. `all-blocks.json` holds every block for the tests and is never routed.
 - Each block of a page is a full-width band. The `section` block is the band composed by hand: its
   `props.children` is a tree of nodes, containers that nest
   (`{ "kind": "columns", "variant": "2", "columns": [[…], […]] }`, `{ "kind": "card", "children": […] }`)
@@ -127,6 +137,9 @@ Rules in priority order: when two conflict, the first one wins.
   inside a section has no `settings` of its own: the section carries the band.
 - A block several pages show lives once in `app/content/shared.json` (`blocks`, by id); a page holds
   `{ "ref": "<id>" }` at its place and `usePageContent()` resolves it. Never copy a shared block into a page.
+- `app/demo/fixtures.ts` holds the made-up answers of the demo mode, by method and path
+  (`'GET /api/v1/items/:id'`). `useApi()` returns them instead of calling the backend when `useDemo()` is true;
+  they are loaded only then.
 - To add a page: write `app/content/pages/<slug>.json`, add `app/pages/<path>.vue` on the model of
   `pages/index.vue`, and wire the data of its application blocks (list, table, detail) by building the block's
   `props` from `useApi()` instead of the document's examples. Layout, order and variants come from the
@@ -148,9 +161,18 @@ Rules in priority order: when two conflict, the first one wins.
 - More shadcn-vue primitives: `npx shadcn-vue@latest add <name>` (`components.json` points to the library's `ui/`),
   then rewrite the generated imports as relative ones and drop `dark:` classes. Icons named in a page document
   come from the allowlist of `blocks/lib/icons.ts`.
-- Kanboto's page workshop frames the running site to point at blocks: `app/plugins/kanboto-inspect.client.ts`
-  and `server/plugins/frame.ts`, both off unless `NUXT_PUBLIC_KANBOTO_INSPECT_ORIGIN` is set (outside
-  production only); keep them.
+- Kanboto loads one script on every page, `kanboto.js`, through `server/plugins/kanboto.ts` (when
+  `NUXT_PUBLIC_KANBOTO_URL` is set): the inspector of its page workshop when the page is framed, the audience
+  measurement otherwise. Keep the plugin, and never set a `Content-Security-Policy` that would block scripts
+  from that address. The framing headers are set by the platform, in front of the site: never set
+  `X-Frame-Options` or `frame-ancestors`.
+- Audience is measured by Kanboto, without cookies: page views and clicks on links and buttons are reported on
+  their own. Add no analytics tool, no tracking code and no cookie banner for it. A legal page says so: an
+  audience measurement without cookies, no advertising tracker.
+- Clicks are counted per link. A link or a button rendered by a block is identified on its own (its block and
+  its field): nothing to add. One you write yourself, outside the blocks, needs a `data-kb-track`, unique in its
+  page: a short kebab-case name that says what the visitor is after, not what the label reads (`contact`, not
+  `ecrire-a-nous`). It keeps the count through a rewording or a redesign, so never rename one that has shipped.
 - The application's name comes from `NUXT_PUBLIC_APP_NAME` (`runtimeConfig.public.appName`), shown on the home
   page and as the page title. When scaffolding a project from this starter, set its default in
   `nuxt.config.ts` and its value in `.env.example` to the project's name.

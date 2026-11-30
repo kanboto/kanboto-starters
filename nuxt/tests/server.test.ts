@@ -31,7 +31,7 @@ describe('home page', () => {
     expect(html).toContain('<title>Keep every item on track · Acme Console</title>')
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">')
     expect(html).toMatch(/<div class="kb-root @container" data-kb-page="home"/)
-    expect(html).toMatch(/<a href="\/app\/items"[^>]* data-kb-field="primary"/)
+    expect(html).toMatch(/<a href="#steps-1"[^>]* data-kb-field="primary"/)
     expect(html).toMatch(/<li data-kb-field="items" data-kb-item="0"/)
     const blocks = [...html.matchAll(/data-kb-block="([^"]+)" data-kb-type="([^"]+)"/g)].map(([, id, type]) => [id, type])
     expect(blocks).toEqual([
@@ -65,13 +65,11 @@ describe('search engines, outside production', () => {
   })
 })
 
-describe('framing, without the page workshop\'s origin', () => {
-  it('cannot be shown in a frame, whatever the page', async () => {
-    for (const path of ['/', '/app/items', '/healthz']) {
-      const response = await fetch(path)
-      expect(response.headers.get('x-frame-options'), path).toBe('DENY')
-      expect(response.headers.get('content-security-policy'), path).toBeNull()
-    }
+describe('without Kanboto\'s address', () => {
+  it('loads no script of Kanboto, and measures nothing', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).not.toContain('kanboto.js')
+    expect(html).not.toContain('data-website-id')
   })
 })
 

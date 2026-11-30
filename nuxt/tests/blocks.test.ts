@@ -188,7 +188,7 @@ describe('the buttons of a bar', () => {
     const cta = html.match(/<a[^>]*data-kb-field="cta"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? ''
     expect(cta).toMatch(/class="[^"]*@max-xl:aspect-square[^"]*@max-xl:px-0/)
     expect(cta).toMatch(/<svg[^>]*aria-hidden="true"/)
-    expect(cta).toMatch(/<span class="@max-xl:sr-only">Open the app<\/span>/)
+    expect(cta).toMatch(/<span class="@max-xl:sr-only">Get started<\/span>/)
   })
 
   it('stay in full words without an icon, and never fold in the content of a page', async () => {
@@ -224,7 +224,7 @@ describe('in the page workshop', () => {
   it('makes links inert', async () => {
     const html = await render(home, { 'kb:editing': true })
     expect(html).not.toContain('data-nuxt-link')
-    expect(html).toMatch(/<a href="\/app\/items"[^>]* data-kb-field="primary"/)
+    expect(html).toMatch(/<a href="#steps-1"[^>]* data-kb-field="primary"/)
   })
 })
 

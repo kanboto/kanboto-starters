@@ -52,9 +52,16 @@ export default defineNuxtConfig({
       // Read by the search engine modules (robots.txt, sitemap, structured data) and by `app.vue`: the public
       // address, the language, and whether search engines may index the site. Only production is indexable.
       site: { url: '', indexable: false, defaultLocale: 'en' },
-      // Origin of Kanboto's page workshop, which frames the site to inspect its blocks. Kanboto sets it outside
-      // production only; empty, the site cannot be framed and the inspector stays off.
-      kanbotoInspectOrigin: '',
+      // Kanboto's address, from which every page loads its one script (`server/plugins/kanboto.ts`): the
+      // inspector of the page workshop when framed, the audience measurement otherwise. Set by Kanboto.
+      kanbotoUrl: '',
+      // Demo mode (`useDemo()`): with `?kb_demo=1`, the site answers from `app/demo/fixtures.ts` instead of the
+      // backend, without sign-in. Kanboto sets it outside production only.
+      kanbotoDemo: false,
+      // Audience measurement: where page views and clicks are sent, and the site they are counted under.
+      // Both set by Kanboto; empty, nothing is measured.
+      kanbotoAudienceUrl: '',
+      kanbotoAudienceSite: '',
     },
   },
 
