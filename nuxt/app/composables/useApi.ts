@@ -4,8 +4,15 @@
  * baked in at build time: the same image serves every environment.
  *
  *   const { data } = await useAsyncData('items', () => useApi()('/api/v1/items'))
+ *
+ * In demo mode (`useDemo()`) no request leaves: the answer comes from `app/demo/fixtures.ts`, loaded only then.
  */
 export function useApi() {
   const { apiBaseUrl, apiTimeoutS } = useRuntimeConfig().public
-  return $fetch.create({ baseURL: apiBaseUrl, timeout: apiTimeoutS * 1000 })
+  if (!useDemo()) return $fetch.create({ baseURL: apiBaseUrl, timeout: apiTimeoutS * 1000 })
+  const demo = async (request: string, options?: { method?: string, query?: Record<string, unknown>, body?: unknown }) => {
+    const [{ fixtures }, { respond }] = await Promise.all([import('~/demo/fixtures'), import('~/demo/respond')])
+    return respond(fixtures, request, options)
+  }
+  return demo as ReturnType<typeof $fetch.create>
 }
