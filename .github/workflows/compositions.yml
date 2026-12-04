@@ -99,7 +99,9 @@ jobs:
           if [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/healthz || true)" = 200 ]; then break; fi
           sleep 1
         done
-        read -r code type < <(curl -s -o page.html -w '%{http_code} %{content_type}' localhost:8080/ || true)
+        out=$(curl -s -o page.html -w '%{http_code} %{content_type}' localhost:8080/ || true)
+        code=${out%% *}
+        type=${out#* }
         [ "$code" = 200 ] || fail "/ répond $code"
         case "$type" in text/html*) ;; *) fail "/ rend $type au lieu de HTML";; esac
         grep -qi '<html' page.html || fail "/ ne rend pas de document HTML"
