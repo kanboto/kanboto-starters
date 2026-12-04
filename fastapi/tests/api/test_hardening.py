@@ -1,4 +1,4 @@
-"""Production hardening: request ids, access logs, body limit, security headers, deprecation, shutdown."""
+"""Production hardening: request ids, body limit, security headers, deprecation, shutdown."""
 
 import json
 import logging
@@ -18,11 +18,10 @@ from api.deprecation import deprecate
 
 
 async def test_request_id_is_kept_or_generated(client: AsyncClient, caplog: pytest.LogCaptureFixture) -> None:
-    caplog.set_level(logging.INFO, logger="api.access")
+    caplog.set_level(logging.DEBUG)
     response = await client.get("/api/v1/items", headers={"X-Request-ID": "abc-123"})
     assert response.headers["x-request-id"] == "abc-123"
-    [line] = [r for r in caplog.records if r.name == "api.access"]
-    assert line.__dict__["route"] == "/api/v1/items" and line.__dict__["status"] == 200
+    assert not [r for r in caplog.records if r.name.startswith("api")]  # the proxy logs each request
     generated = (await client.get("/api/v1/items", headers={"X-Request-ID": "bad id!"})).headers[
         "x-request-id"
     ]

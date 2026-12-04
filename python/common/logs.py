@@ -1,10 +1,15 @@
 """JSON logs on stdout, one line per event, uvicorn's included. Every line logged while a request is being
-handled carries its `request_id`, and every line logged while a task runs carries its `task_id`."""
+handled carries its `request_id`, and every line logged while a task runs carries its `task_id`. A stack trace
+stays on its line, in `exception`: importing this module also turns an uncaught exception (a crash at startup,
+in a thread) into such a line, instead of the multi-line traceback Python prints."""
 
 import json
 import logging
+import sys
+import threading
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from types import TracebackType
 from typing import Any
 
 RESERVED = set(logging.makeLogRecord({}).__dict__) | {"message", "asctime", "color_message"}
@@ -28,6 +33,30 @@ class JsonFormatter(logging.Formatter):
         if record.exc_info:
             entry["exception"] = self.formatException(record.exc_info)
         return json.dumps(entry, default=str, ensure_ascii=False)
+
+
+def _uncaught(
+    kind: type[BaseException], value: BaseException, traceback: TracebackType | None, where: str = "main"
+) -> None:
+    if issubclass(kind, KeyboardInterrupt):
+        sys.__excepthook__(kind, value, traceback)
+        return
+    record = logging.LogRecord(
+        "uncaught", logging.CRITICAL, __file__, 0, "uncaught exception", None, (kind, value, traceback)
+    )
+    record.thread_name = where
+    sys.stdout.write(JsonFormatter().format(record) + "\n")
+    sys.stdout.flush()
+
+
+def _uncaught_in_thread(args: threading.ExceptHookArgs) -> None:
+    if args.exc_value is not None and not issubclass(args.exc_type, SystemExit):
+        name = args.thread.name if args.thread else "thread"
+        _uncaught(args.exc_type, args.exc_value, args.exc_traceback, name)
+
+
+sys.excepthook = _uncaught
+threading.excepthook = _uncaught_in_thread
 
 
 def config(level: str) -> dict[str, Any]:

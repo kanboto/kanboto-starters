@@ -21,7 +21,9 @@ Kanboto applies the same algorithm when it scaffolds a repository; keep both in 
    - `[dockerfile].copy`: one `COPY <path> ./<path>` line each, inserted after the last `COPY` line before
      the final `FROM` (the build stage), after the lines of the previous modules;
    - `[dockerfile].cmd`: the `CMD` line, set by the first module only (Kubernetes sets each component's);
-   - `[env]`: `KEY=value` lines appended to `.env.example`, unless the key is already there;
+   - `<module>/.env.example`: each variable, with the comment block just above it (its description and
+     keywords), appended to `.env.example` after a blank line, unless the key is already there; a comment
+     followed by a blank line is left out;
    - `[rename].files`: globs, relative to `<dest>`, of the only files where the package name is rewritten,
      when the target name differs: see `rename()`.
    In `copy`, `cmd` and `[rename].files`, `{package}` stands for the target name. A module can be added
@@ -80,12 +82,30 @@ def edit_dockerfile(path: Path, extra: str, copies: list[str], cmd: list[str] | 
     path.write_text("\n".join(lines) + "\n")
 
 
-def add_env(path: Path, env: dict[str, str]) -> None:
+VARIABLE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
+
+
+def env_blocks(fragment: str) -> list[tuple[str, str]]:
+    """Each variable of a module's `.env.example`, with the comment block just above it."""
+    out: list[tuple[str, str]] = []
+    block: list[str] = []
+    for line in fragment.splitlines():
+        if line.lstrip().startswith("#"):
+            block.append(line)
+            continue
+        if found := VARIABLE.match(line):
+            out.append((found.group(1), "\n".join([*block, line])))
+        block = []
+    return out
+
+
+def add_env(path: Path, fragment: Path) -> None:
     text = path.read_text()
-    known = set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*)=", text, flags=re.MULTILINE))
-    added = [f"{key}={value}" for key, value in env.items() if key not in known]
+    known = set(re.findall(VARIABLE.pattern, text, flags=re.MULTILINE))
+    added = "\n\n".join(block for key, block in env_blocks(fragment.read_text()) if key not in known)
     if added:
-        path.write_text(text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(added) + "\n")
+        lead = "" if not text else ("\n" if text.endswith("\n") else "\n\n")
+        path.write_text(text + lead + added + "\n")
 
 
 def add_module(dest: Path, spec: str, first: bool) -> None:
@@ -111,7 +131,8 @@ def add_module(dest: Path, spec: str, first: bool) -> None:
     docker = manifest.get("dockerfile", {})
     cmd = [fill(arg) for arg in docker["cmd"]] if first and "cmd" in docker else None
     edit_dockerfile(dest / "Dockerfile", manifest["extra"], [fill(c) for c in docker.get("copy", [])], cmd)
-    add_env(dest / ".env.example", manifest.get("env", {}))
+    if (ROOT / module / ".env.example").is_file():
+        add_env(dest / ".env.example", ROOT / module / ".env.example")
 
     if target != source:
         for pattern in manifest.get("rename", {}).get("files", []):

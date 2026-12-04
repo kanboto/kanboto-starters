@@ -1,18 +1,20 @@
 /**
- * Per-request plumbing, as Nitro hooks: request id, one JSON log line and metrics per request, errors logged
- * with their stack. Also turns every `console.*` call (Nitro's, Vue's, the libraries') into a JSON log line, so
- * that nothing else reaches the output.
+ * Per-request plumbing, as Nitro hooks: request id, metrics per request, errors logged with their stack. No
+ * line is logged per request: the proxy in front of the application writes it. A known robot's visit to a
+ * page is the exception: one `crawler visit` line, since the proxy cannot tell a robot from a visitor. Also turns every `console.*`
+ * call (Nitro's, Vue's, the libraries') into a JSON log line, so that nothing else reaches the output.
  */
 import { format } from 'node:util'
 import type { H3Event } from 'h3'
 import { useEvent } from 'nitropack/runtime'
 import { context, logger } from '../lib/log'
 import type { Level } from '../lib/settings'
-import { UNTRACKED, observe, route } from '../lib/metrics'
+import { crawlerOf } from '../lib/crawlers'
+import { UNTRACKED, observe, observeCrawler, route } from '../lib/metrics'
 
 const REQUEST_ID = /^[\w.-]{1,128}$/
-/** Lines dropped: they repeat the raw URL, query string included, and add nothing to the request line and the
- * error line written below. Nitro's on an unhandled error, Vue Router's on a page that does not exist. */
+/** Lines dropped: they repeat the raw URL, query string included, and add nothing to the proxy's request line
+ * and the error line written below. Nitro's on an unhandled error, Vue Router's on a page that does not exist. */
 const SKIPPED = ['[request error]', '[h3] [unhandled]', '[VUE_ROUTER_R0004]']
 
 function currentRequestId(): string | undefined {
@@ -31,7 +33,7 @@ function internal(event: H3Event): boolean {
 }
 
 const appLog = logger('app')
-const accessLog = logger('access')
+const crawlerLog = logger('crawler')
 const consoleLog = logger('console')
 
 function redirectConsole(): void {
@@ -65,27 +67,34 @@ export default defineNitroPlugin((nitroApp) => {
     if (UNTRACKED.has(event.path.split('?')[0]!)) return
 
     // Once the response is sent, whatever produced it: Nitro's `afterResponse` hook is skipped on errors.
+    const bot = crawlerOf(getRequestHeader(event, 'user-agent'))
     const started = performance.now()
     const response = event.node.res
     response.once('close', () => {
       const seconds = (performance.now() - started) / 1000
       // 499: the client went away before the response was complete.
       const status = response.writableFinished ? response.statusCode : 499
-      const label = route(event, status)
-      observe({ method: event.method, route: label, status }, seconds)
-      accessLog.info('request', {
-        request_id: requestId,
-        method: event.method,
-        route: label,
-        status,
-        duration_ms: Math.round(seconds * 10000) / 10,
-      })
+      const pattern = route(event, status)
+      observe({ method: event.method, route: pattern, status }, seconds)
+      if (bot && pattern !== 'static' && !pattern.startsWith(useRuntimeConfig(event).app.buildAssetsDir)) {
+        observeCrawler(bot, status)
+        // The path without its query string: what the robot asked for, a public address.
+        crawlerLog.info('crawler visit', {
+          request_id: event.context.requestId,
+          declared_bot: bot,
+          method: event.method,
+          path: event.path.split('?')[0],
+          route: pattern,
+          status,
+          duration_ms: Math.round(seconds * 1000),
+        })
+      }
     })
   })
 
   nitroApp.hooks.hook('error', (error, { event }) => {
     const status = (error as { statusCode?: number }).statusCode ?? 500
-    if (status < 500) return // a 404 is an answer, not a failure: the request line records it
+    if (status < 500) return // a 404 is an answer, not a failure: the proxy's request line records it
     // h3 wraps what a handler throws: log the original error, its stack points at the faulty code.
     const cause = (error as { cause?: unknown }).cause
     appLog.error('request failed', {

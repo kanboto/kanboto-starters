@@ -1,7 +1,6 @@
-"""Per-request plumbing, as plain ASGI middleware: request id, structured access log, metrics, body size
-limit and security headers."""
+"""Per-request plumbing, as plain ASGI middleware: request id, metrics, body size limit and security headers.
+No line is logged per request: the proxy in front of the application writes it."""
 
-import logging
 import re
 import time
 import uuid
@@ -15,7 +14,6 @@ from common import logs
 from . import metrics
 from .config import get_settings
 
-log = logging.getLogger(f"{__package__}.access")
 REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 SECURITY_HEADERS = [
     (b"x-content-type-options", b"nosniff"),
@@ -73,19 +71,7 @@ class RequestMiddleware:
         finally:
             if path not in metrics.UNTRACKED:
                 route = metrics.route(scope["app"], path)
-                duration = time.perf_counter() - start
-                metrics.observe(scope["method"], route, status, duration)
-                log.info(
-                    "request",
-                    extra={
-                        "method": scope["method"],
-                        "route": route,
-                        "path": path,
-                        "status": status,
-                        "duration_ms": round(duration * 1000, 1),
-                        "client": _client(scope),
-                    },
-                )
+                metrics.observe(scope["method"], route, status, time.perf_counter() - start)
             logs.request_id.reset(token)
 
 
@@ -96,8 +82,3 @@ UPLOAD_PATHS = ("/api/v1/files",)
 def _limit(path: str) -> int:
     settings = get_settings()
     return settings.max_upload_bytes if path.startswith(UPLOAD_PATHS) else settings.max_body_bytes
-
-
-def _client(scope: Scope) -> str | None:
-    client = scope.get("client")
-    return str(client[0]) if client else None

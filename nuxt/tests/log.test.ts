@@ -1,5 +1,6 @@
 /** Log lines and settings, without a server. */
 import { describe, expect, it } from 'vitest'
+import { crawlerOf } from '../server/lib/crawlers'
 import { context, entry } from '../server/lib/log'
 import { readSettings } from '../server/lib/settings'
 
@@ -33,5 +34,18 @@ describe('settings', () => {
     })
     expect(() => readSettings({ LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/)
     expect(() => readSettings({ DRAIN_DELAY_S: 'soon' })).toThrow(/DRAIN_DELAY_S/)
+  })
+})
+
+describe('robots', () => {
+  it('are named by their User-Agent, the most specific first, and visitors are not robots', () => {
+    expect(crawlerOf('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBe('googlebot')
+    expect(crawlerOf('Googlebot-Image/1.0')).toBe('googlebot')
+    expect(crawlerOf('Mozilla/5.0 (compatible; Google-InspectionTool/1.0)')).toBe('google-inspection')
+    expect(crawlerOf('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)')).toBe('bingbot')
+    expect(crawlerOf('facebookexternalhit/1.1')).toBe('facebook')
+    expect(crawlerOf('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0)')).toBe('claudebot')
+    expect(crawlerOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15')).toBeNull()
+    expect(crawlerOf(undefined)).toBeNull()
   })
 })

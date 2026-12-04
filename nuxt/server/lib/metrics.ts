@@ -27,6 +27,13 @@ const duration = new Histogram({
   registers: [registry],
 })
 
+const crawlers = new Counter({
+  name: 'crawler_requests_total',
+  help: 'Requests from known robots (search engines, link previews, AI crawlers), as their User-Agent declares',
+  labelNames: ['bot', 'status'] as const,
+  registers: [registry],
+})
+
 /** Probes and metrics are neither logged nor counted: they would drown the application's own traffic. */
 export const UNTRACKED = new Set(['/healthz', '/readyz', '/metrics'])
 
@@ -50,4 +57,8 @@ export interface Request { method: string, route: string, status: number }
 export function observe({ method, route, status }: Request, seconds: number): void {
   duration.labels(method, route).observe(seconds)
   requests.labels(method, route, String(status)).inc()
+}
+
+export function observeCrawler(bot: string, status: number): void {
+  crawlers.labels(bot, String(status)).inc()
 }

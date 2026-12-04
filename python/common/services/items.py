@@ -1,5 +1,6 @@
 """Example service, over the example model: replace it with your domain's, keeping its conventions."""
 
+import logging
 from datetime import datetime
 from uuid import UUID
 
@@ -8,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.db import utcnow
 from common.models import Item
+
+log = logging.getLogger(__name__)
 
 
 async def list_after(session: AsyncSession, limit: int, after: tuple[datetime, UUID] | None) -> list[Item]:
@@ -30,4 +33,6 @@ async def create(session: AsyncSession, name: str) -> Item:
     item = Item(name=name, created_at=utcnow())
     session.add(item)
     await session.flush()
+    # One line per business event: what happened, in a few words, and the identifiers as fields.
+    log.info("item created", extra={"item_id": str(item.id)})
     return item

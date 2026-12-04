@@ -46,7 +46,7 @@ def serve() -> None:
         host="0.0.0.0",
         port=settings.port,
         log_config=log_config,
-        access_log=False,  # one structured line per request is written by the application
+        access_log=False,  # the proxy in front of the application logs each request
         timeout_graceful_shutdown=settings.shutdown_timeout_s,
         proxy_headers=True,
         forwarded_allow_ips=settings.forwarded_allow_ips,
