@@ -1,0 +1,78 @@
+name: Refresh
+# Every day, brings the starters up to date (scripts/refresh.py), so that a repository born from them raises no
+# Dependabot alert and gets no update: version updates published before COOLDOWN_DAYS, one day less than the
+# projects' Dependabot cooldown, security fixes at once (an override for a transitive its parent pins). The
+# changes go in one pull request, merged by itself once the CI kits and the compositions pass; `tag.yml` then
+# moves `v1`. A fix that needs code fails the pull request's CI: `v1` stays on the last green commit.
+# The pull request is opened with the token of the kanboto-starters-automerge App: one opened or merged with the
+# GITHUB_TOKEN triggers no workflow. A scheduled workflow does not read Dependabot secrets: AUTOMERGE_APP_ID and
+# AUTOMERGE_APP_PRIVATE_KEY are also Actions secrets.
+'on':
+  schedule:
+  - cron: '0 4 * * *'
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    name: refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COOLDOWN_DAYS: 2
+      BRANCH: kanboto/refresh
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      with:
+        node-version: '24'
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Install uv
+      run: pipx install uv
+    - name: Update
+      id: update
+      run: |
+        set +e
+        cutoff=$(date -u -d "-$COOLDOWN_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
+        python3 scripts/refresh.py "$cutoff" "$RUNNER_TEMP/report.md"
+        status=$?
+        set -e
+        case "$status" in 0|3) ;; *) exit "$status" ;; esac
+        cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        if git diff --quiet; then echo changed=false; else echo changed=true; fi >> "$GITHUB_OUTPUT"
+    - name: App token
+      id: app
+      if: steps.update.outputs.changed == 'true'
+      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+      with:
+        app-id: ${{ secrets.AUTOMERGE_APP_ID }}
+        private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+    - name: Pull request, merged once green
+      if: steps.update.outputs.changed == 'true'
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+      run: |
+        set -euo pipefail
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          commit -qam "Starters à jour ($(date -u +%F))"
+        git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+        number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+        if [ -z "$number" ]; then
+          gh pr create --base master --head "$BRANCH" --title "Starters à jour" --body-file "$RUNNER_TEMP/report.md"
+        else
+          gh pr edit "$number" --body-file "$RUNNER_TEMP/report.md"
+        fi
+        gh pr merge --auto --squash "$BRANCH"
+    - name: Vulnerabilities left
+      if: steps.update.outputs.status == '3'
+      run: |
+        echo "::error title=Failles restantes::aucune version corrigée applicable, voir le résumé du run"
+        exit 1

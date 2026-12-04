@@ -1,7 +1,8 @@
 name: Compositions
 # The Python base composed with several modules, as Kanboto scaffolds a repository: every module together, a
 # module copied under another package name, and one module twice. One module alone is checked by its CI kit
-# (kanboto-ci-python-*).
+# (kanboto-ci-python-*). page-nuxt renders the home page of the Nuxt image, which the contract of its CI kit does
+# not: a dependency update that breaks server rendering stops there. `tag.yml` waits for every job.
 'on':
   pull_request: null
   push:
@@ -75,3 +76,31 @@ jobs:
     - name: Image · build
       working-directory: ${{ runner.temp }}/composed
       run: docker build --pull -t composed-image .
+  page:
+    name: page-nuxt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: nuxt
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - name: Image · build
+      run: docker build --pull -t nuxt-image .
+    - name: Image · page d'accueil rendue
+      run: |
+        set -euo pipefail
+        fail() { echo "::error title=Page d'accueil::$1"; docker logs app 2>&1 | tail -40 || true; exit 1; }
+        docker run -d --name app --read-only --tmpfs /tmp --env-file .env.example -e PORT=8080 -p 8080:8080 \
+          nuxt-image >/dev/null
+        for _ in $(seq 1 30); do
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/healthz || true)" = 200 ]; then break; fi
+          sleep 1
+        done
+        read -r code type < <(curl -s -o page.html -w '%{http_code} %{content_type}' localhost:8080/ || true)
+        [ "$code" = 200 ] || fail "/ répond $code"
+        case "$type" in text/html*) ;; *) fail "/ rend $type au lieu de HTML";; esac
+        grep -qi '<html' page.html || fail "/ ne rend pas de document HTML"
+        echo "Page d'accueil rendue : $(wc -c < page.html) octets"
