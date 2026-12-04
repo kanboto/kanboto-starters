@@ -38,6 +38,7 @@
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.4.0",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
     "eslint": "^10.16.0",
     "typescript": "^6.0.3",
@@ -50,6 +51,8 @@
     "unrs-resolver": false
   },
   "overrides": {
-    "simple-git": "^4.0.2"
+    "minimatch": "^11.0.8",
+    "simple-git": "^4.0.2",
+    "tar": "^8.0.5"
   }
 }
