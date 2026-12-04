@@ -31,8 +31,8 @@ python3 scripts/compose.py ../shop fastapi fastapi:hooks  # two APIs from one mo
 
 [`scripts/compose.py`](scripts/compose.py) (standard library only) copies the base, then, for each module, its
 package and its tests under the chosen name, and applies its `module.toml`: the module's extra added to
-`uv sync` in the `Dockerfile`, a `COPY` line for its package, its variables appended to `.env.example`, the
-package name rewritten in its tests. Kanboto applies the same algorithm, documented at the top of the script.
+`uv sync` in the `Dockerfile`, a `COPY` line for its package, the package name rewritten in its tests. Its
+`.env.example` is appended to the project's, each variable with its comments. Kanboto applies the same algorithm, documented at the top of the script.
 
 A module's package imports itself relatively and never spells its own name, so it can be copied under any
 name, as many times as needed: each copy keeps its settings, its Prometheus registry, its loggers and its
@@ -45,12 +45,15 @@ Every starter ships with the same guarantees, checked by its CI on every pull re
 
 **Runtime**
 
-- Configuration through environment variables only, each one documented in `.env.example`.
+- Configuration through environment variables only, each one described in `.env.example` with its group,
+  type and bounds, from which Kanboto builds the configuration form.
 - Stateless: runs on a read-only filesystem, scales horizontally.
 - Non-blocking I/O end to end, with a timeout on every outbound call.
 - `/healthz`, `/readyz` and `/metrics` (Prometheus) at the root path, on the application port.
 - Graceful shutdown on `SIGTERM`: readiness fails first, in-flight requests complete.
-- Structured JSON logs on stdout, with a request id on every line.
+- Structured JSON logs on stdout, one line per business event, with a request id on every line; stack traces
+  stay on their line. No line per request: the proxy in front of the application writes it. Nuxt adds one line
+  per visit of a known robot (search engines, link previews, AI crawlers), which the proxy cannot tell apart.
 - Multi-stage image, non-root user, runtime images pinned by digest; distroless runtime (no shell, no package
   manager) where the stack allows it. Images from Docker Hub come from Kanboto's mirror (see below).
 
@@ -75,6 +78,7 @@ python/              Python base: copied into every Python project
 └── tests/
 <module>/            fastapi/, taskiq/
 ├── module.toml      How compose.py adds the module (never copied)
+├── .env.example     The module's variables, appended to the project's
 ├── <package>/       The component's code (api/, worker/)
 └── tests/<package>/
 nuxt/                A complete project

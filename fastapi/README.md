@@ -100,7 +100,7 @@ api/
 ├── deps.py          Read and write sessions, as dependencies
 ├── v1/              Version 1 of the public API (items is an example resource)
 ├── health.py        Liveness and readiness probes
-├── middleware.py    Request id, access log, body limit, security headers
+├── middleware.py    Request id, metrics, body limit, security headers
 ├── outbound.py      Shared HTTP client for calls to other services
 ├── metrics.py       Prometheus metrics of HTTP requests
 ├── deprecation.py   Deprecation and Sunset headers for an old API version
@@ -110,6 +110,7 @@ api/
 openapi/api.yaml     Generated OpenAPI specification (openapi/<package>.yaml)
 tests/api/
 module.toml          How compose.py adds the module (not copied)
+.env.example         The module's variables, appended to the project's
 ```
 
 Replace the `items` resource with your own, keeping its conventions. The other modules implement the

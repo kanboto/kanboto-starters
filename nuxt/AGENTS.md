@@ -11,9 +11,15 @@ CI (`kanboto-ci-*`) enforces these rules; a pull request that breaks them does n
 - Configuration through environment variables only, each one listed in `.env.example`; no hard-coded value, no
   configuration file in the image. Each service the application calls has its own variable
   (`BILLING_API_URL`).
+- Every variable of `.env.example` has, just above it, a comment that tells the person who sets it what it is
+  for, then a comment line of keywords: `group:<name>` (`group:tech` for technical settings: pools, timeouts,
+  log level), `kind:` among `str`, `int`, `num`, `bool`, `url`, `email`, `enum` (with `enum:a|b|c`), and
+  `min:` / `max:` when the value has bounds (length of a `str`). Keywords never go at the end of the
+  variable's line, where they would become its value. Kanboto builds the configuration form from them, and
+  refuses a delivery whose new or changed variable lacks them.
 - Values in `.env.example` are development values. A variable that has no valid default outside development
-  gets a comment line just above it: `# secret` for a credential, whose example value is never reused,
-  `# required` for any other value set per environment (an external service's URL, an account identifier).
+  gets `secret` on its keyword line for a credential, whose example value is never reused, `required` for any
+  other value set per environment (an external service's URL, an account identifier).
 - Stateless: nothing is written outside `/tmp` (the image runs on a read-only filesystem); sessions, files and
   caches live in an external service. Several instances run side by side.
 - Non-blocking: async drivers (database, HTTP), no blocking call inside an `async` function, a timeout on
@@ -22,7 +28,10 @@ CI (`kanboto-ci-*`) enforces these rules; a pull request that breaks them does n
 - `GET /healthz` (alive), `GET /readyz` (dependencies reachable, `503` during shutdown) and `GET /metrics`
   (Prometheus) stay at the root path, on `PORT`, outside `/api` and `/internal`.
 - Graceful shutdown on `SIGTERM` within `SHUTDOWN_TIMEOUT_S`: in-flight work completes.
-- JSON logs on stdout, one line per event.
+- JSON logs on stdout, one line per event. Each business event gets an `info` line that says what happened in
+  a few words, its identifiers as fields (`order created` with `order_id`, `invoice sent` with `invoice_id`
+  and `recipient`). A failure is logged through the logger with its stack trace, never printed. No line per
+  HTTP request: the platform's proxy already logs each one.
 - Multi-stage image, non-root user, base images pinned by digest.
 
 ### Code

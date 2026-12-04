@@ -139,6 +139,7 @@ worker/
 └── logs.py          JSON logging, TaskIQ's lines included
 tests/worker/
 module.toml          How compose.py adds the module (not copied)
+.env.example         The module's variables, appended to the project's
 ```
 
 Replace the `process_item` task with your own, keeping its conventions. The other modules implement the runtime

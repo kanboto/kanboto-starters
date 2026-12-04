@@ -181,13 +181,18 @@ which bundles the few dependencies it uses. The image runs on a read-only filesy
 | `/_og/…` | Share images, drawn on demand from signed addresses |
 | `/healthz` | Liveness: the server responds |
 | `/readyz` | Readiness: `503` as soon as shutdown starts |
-| `/metrics` | Prometheus metrics: Node.js runtime, `http_requests_total`, `http_request_duration_seconds` |
+| `/metrics` | Prometheus metrics: Node.js runtime, `http_requests_total`, `http_request_duration_seconds`, `crawler_requests_total` |
 
 Every response carries an `X-Request-ID` (the caller's, or a generated one), also present on every log line
-written while handling the request. Each request gets one log line and is counted in the metrics, labelled by
-its route pattern (`/`, `/items/:id()`), never by its raw path: `/_nuxt/**` for what the build produces, `static` for a file of `public/`,
-`unmatched` for a page that does not exist. Probes and metrics are neither logged nor counted. Logs never hold
-a query string or a request body.
+written while handling the request. No line per request: the proxy in front of the application writes it. Each
+request is counted in the metrics, labelled by its route pattern (`/`, `/items/:id()`), never by its raw path:
+`/_nuxt/**` for what the build produces, `static` for a file of `public/`, `unmatched` for a page that does not
+exist. Probes and metrics are neither logged nor counted. Logs never hold a query string or a request body.
+
+A known robot (search engine, link preview, AI crawler; list in `server/lib/crawlers.ts`) asking for anything
+but a build file or a file of `public/` gets one `crawler visit` line (`declared_bot`, path, route, status,
+duration) and is counted in `crawler_requests_total{bot,status}`: a page that answers 404 or 500 to Googlebot
+shows at once. The robot is the one its User-Agent declares, never checked.
 
 ## Project layout
 
