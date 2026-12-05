@@ -27,17 +27,16 @@ export default defineNuxtConfig({
     'nuxt-schema-org',
     'nuxt-og-image',
   ],
-  // The block library (`app/components/blocks/`) imports its own files: only `KbPage` is registered, so its `ui/`
-  // primitives never collide with the project's components.
+  // The shadcn-vue primitives (`app/components/ui/`) are imported from their folder, as shadcn-vue documents:
+  // `import { Button } from '~/components/ui/button'`. Every other component is registered by Nuxt.
   components: [
-    { path: '~/components/blocks', pattern: 'KbPage.vue', pathPrefix: false },
-    { path: '~/components', ignore: ['blocks/**'] },
+    { path: '~/components', ignore: ['ui/**'] },
   ],
   devtools: { enabled: false },
 
   // The design's values (colours, fonts, sizes, spacing…), set once and used everywhere through `var(--…)`,
-  // then Tailwind and the block library, which read them.
-  css: ['~/assets/design/tokens.css', '~/assets/css/tailwind.css', '~/components/blocks/blocks.css'],
+  // then Tailwind, which reads them.
+  css: ['~/assets/design/tokens.css', '~/assets/css/tailwind.css'],
 
   runtimeConfig: {
     // Signs the share image addresses (`/_og/…`): at least 32 characters, stable, one per environment.
@@ -53,7 +52,7 @@ export default defineNuxtConfig({
       // address, the language, and whether search engines may index the site. Only production is indexable.
       site: { url: '', indexable: false, defaultLocale: 'en' },
       // Kanboto's address, from which every page loads its one script (`server/plugins/kanboto.ts`): the
-      // inspector of the page workshop when framed, the audience measurement otherwise. Set by Kanboto.
+      // inspector of Kanboto's page review when framed, the audience measurement otherwise. Set by Kanboto.
       kanbotoUrl: '',
       // Demo mode (`useDemo()`): with `?kb_demo=1`, the site answers from `app/demo/fixtures.ts` instead of the
       // backend, without sign-in. Kanboto sets it outside production only.
@@ -99,7 +98,7 @@ export default defineNuxtConfig({
     defaults: { subsets: ['latin', 'latin-ext'] },
   },
   // Images of the site are kept in the repository at their original definition; the server hands each visitor
-  // a WebP at the width of their screen (`NuxtImg`, used by the image of the block library).
+  // a WebP at the width of their screen (`NuxtImg`).
   image: { format: ['webp'], quality: 80 },
 
   // The share image of every page (`app/components/OgImage/`), drawn by Takumi without a browser.

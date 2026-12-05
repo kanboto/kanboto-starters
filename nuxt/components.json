@@ -11,10 +11,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "~/components/blocks",
-    "utils": "~/components/blocks/lib/utils",
-    "ui": "~/components/blocks/ui",
-    "lib": "~/components/blocks/lib",
+    "components": "~/components",
+    "utils": "~/lib/utils",
+    "ui": "~/components/ui",
+    "lib": "~/lib",
     "composables": "~/composables"
   }
 }

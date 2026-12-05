@@ -1,13 +1,12 @@
 <script setup lang="ts">
 const { appName } = useRuntimeConfig().public
-// The site's logo, when the project has one (`app/assets/brand/`): the navigation of the block library shows it,
-// and its white version on dark grounds. Without it, the navigation writes the name.
+// The site's brand files, when the project has them (`app/assets/brand/`): logo, white logo, icons. The site's
+// own navigation imports the logo from there.
 const brand = import.meta.glob<string>('./assets/brand/{logo,logo-white,favicon}.{svg,png}', { query: '?url', import: 'default', eager: true })
 const touch = import.meta.glob<string>('./assets/brand/apple-touch-icon.png', { query: '?url', import: 'default', eager: true })
 const asset = (stem: string) => Object.entries({ ...brand, ...touch }).find(([path]) => path.split('/').pop()?.split('.')[0] === stem)?.[1]
-provide('kb:logo', { src: asset('logo') ?? '', inverse: asset('logo-white') ?? '' })
-// Its icons, in the same folder: the browser tab and the phone's home screen. Without them, the tab shows the
-// icon drawn from the name (`/favicon.svg`).
+// The icons: the browser tab and the phone's home screen. Without them, the tab shows the icon drawn from the
+// name (`/favicon.svg`).
 const favicon = asset('favicon')
 const site = useSiteConfig()
 const route = useRoute()

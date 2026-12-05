@@ -81,40 +81,27 @@ Rules in priority order: when two conflict, the first one wins.
 
 ### Pages
 
-- A page whose ticket hands no page document (`.kanboto/pages/` holds none for it) is yours to build: use the
-  block library where it helps, your own components where it does not. Every other rule (design tokens, search
-  engines, signed-in area, demo mode) still applies to it.
-- A page validated in Kanboto is a document, `app/content/pages/<slug>.json`, rendered by `<KbPage :page>`;
-  its route file only loads it with `usePageContent()` and sets `useSeoMeta()` from its `title` and
-  `description`.
-- A block shown on several pages (navigation, footer, a shared call to action) is written once in
-  `app/content/shared.json`; a page holds only `{"ref": "<id>"}` at its place and `usePageContent()` resolves
-  it. Change the shared file, never copy a shared block into a page.
-- When `.kanboto/pages/` holds a page validated in Kanboto, its document is copied as is: block order,
-  variants, settings, texts and images come from it. Change the document, never rebuild a section by hand in a
-  page.
-- Every section of `app/components/blocks/` keeps `data-kb-block` and `data-kb-type` on its root,
-  `data-kb-field` on each element showing a field and `data-kb-item` on each list entry, in the
-  server-rendered HTML: Kanboto reads them back on the deployed page.
-- An image of a page is committed as received, at its original definition, under `public/`; the image block
-  serves it as WebP at the width of each screen (`NuxtImg`). Never convert, resize or compress an image by
-  hand, and never replace the image block with a plain `img`.
+- The note of a page's ticket (`.kanboto/pages/<slug>.md`) gives its goal, its written content and, once it is
+  online, the remarks to address.
+- `app/components/ui/` holds the shadcn-vue primitives (button, input, dialog…) in the colours of the design
+  tokens: use them for controls.
+- An image of a page is committed as received, at its original definition, under `public/`, and shown with
+  `NuxtImg` (`@nuxt/image`), which serves it as WebP at the width of each screen. Never convert, resize or
+  compress an image by hand, and never show one with a plain `img`.
+- In a Kanboto run that offers the `generate_image` tool, an image the page needs (opening, atmosphere,
+  illustration of a benefit) is asked for with it: describe what it shows and where it goes, it arrives under
+  `public/` in the project's visual direction. Never a logo or an image of text.
 - The site's logo lives in `app/assets/brand/`, copied as received: `logo.svg` (or `logo.png`),
   `logo-white.svg` for dark grounds, and the icons `favicon.svg` (or `favicon.png`) and
   `apple-touch-icon.png`. The SVG files come from `.kanboto/design/<frontend>/brand/`, the PNG files from the
-  ticket's files. The navigation shows the logo it finds there (`kb:logo`) and `app.vue` declares the icons.
-  Never redraw, convert or inline them.
-- Every field is optional: a missing field renders no element. Exactly one `h1` per page, designated by
-  `KbPage`.
-- `app/components/blocks/` imports only its own files (relative imports, explicit `vue` imports, no Nuxt
-  composable); its only tie to Nuxt is `NuxtLink` inside `KbLink`.
-- Block styles use the semantic colour classes mapped to the design tokens, `rounded-(--radius-*)`,
-  `shadow-(--shadow-*)` and container variants (`@3xl:`); never a viewport variant, `dark:`, or a literal
-  colour or size.
-- A block the library lacks is a `custom` block: implement it as a new section wrapped in `KbSection` and
-  registered in `KbPage`, never as markup in the page.
-- Application blocks (`list`, `table`, `detail`, `form`) get their real data by building the block's `props`
-  from `useApi()`, with loading, empty and error states; the document's items are examples.
+  ticket's files. The navigation imports the logo from there and `app.vue` declares the icons. Never redraw,
+  convert or inline them.
+- Every link or button you write carries a `data-kb-track`, unique in its page: a short kebab-case name that
+  says what the visitor is after, not what the label reads (`contact`, not `ecrire-a-nous`). Kanboto counts
+  clicks by it, so never rename one that has shipped.
+- Kanboto loads one script on every page, `kanboto.js`, through `server/plugins/kanboto.ts`: keep the plugin,
+  and never set a `Content-Security-Policy` that would block scripts from that address, nor `X-Frame-Options`
+  or `frame-ancestors` (the platform sets the framing headers).
 - Demo mode (`useDemo()`, on with `?kb_demo=1` where Kanboto enables it) shows the site with made-up data and
   no sign-in: `useApi()` then answers from `app/demo/fixtures.ts` and calls nothing. Every call a page makes
   has its fixture there, updated in the same pull request as the page; the data is invented, never a real
@@ -133,45 +120,19 @@ Rules in priority order: when two conflict, the first one wins.
 
 - `app/` is the Vue application, rendered on the server: `app/pages/` holds the pages (file-based routing),
   `app/app.vue` the root component, `app/composables/` the composables.
-- Pages are data. A page is a document of `app/content/pages/<slug>.json` (`slug`, `path`, `title`,
-  `description`, `blocks`), rendered block by block by `<KbPage :page>`; its route file only loads it
-  (`usePageContent('<slug>')`) and sets `useSeoMeta()` from its title and description. `pages/index.vue`
-  (`home.json`) is the example: replace its content, keep the pattern. A page of the signed-in area is a
-  route under `pages/app/`. `all-blocks.json` holds every block for the tests and is never routed.
-- Each block of a page is a full-width band. The `section` block is the band composed by hand: its
-  `props.children` is a tree of nodes, containers that nest
-  (`{ "kind": "columns", "variant": "2", "columns": [[…], […]] }`, `{ "kind": "card", "children": […] }`)
-  and leaves, which are blocks of the library or plain elements (`title`, `text`, `image`, `button`,
-  `divider`, `spacer`). Only containers contain; every node has an `id` unique in the page, and a block
-  inside a section has no `settings` of its own: the section carries the band.
-- A block several pages show lives once in `app/content/shared.json` (`blocks`, by id); a page holds
-  `{ "ref": "<id>" }` at its place and `usePageContent()` resolves it. Never copy a shared block into a page.
+- Each page is a route file of `app/pages/`. It sets its title and description with `useSeoMeta()` and has
+  one `h1`.
+  `pages/index.vue` is a placeholder: replace it. A page of the signed-in area is a route under `pages/app/`.
 - `app/demo/fixtures.ts` holds the made-up answers of the demo mode, by method and path
   (`'GET /api/v1/items/:id'`). `useApi()` returns them instead of calling the backend when `useDemo()` is true;
   they are loaded only then.
-- To add a page: write `app/content/pages/<slug>.json`, add `app/pages/<path>.vue` on the model of
-  `pages/index.vue`, and wire the data of its application blocks (list, table, detail) by building the block's
-  `props` from `useApi()` instead of the document's examples. Layout, order and variants come from the
-  document: do not rebuild a section by hand in the page.
-- The block library is `app/components/blocks/`: one section per block type (`sections/Kb*.vue`), the shadcn-vue
-  primitives they use (`ui/`), `KbPage`, `KbLink`, `KbImage` and `blocks.css`, which sets shadcn's variables from
-  the design tokens under `.kb-root`. Kanboto copies this folder as is into its page workshop: inside it, only
-  relative imports between its files, explicit `vue` imports, no Nuxt composable (`KbLink` resolves `NuxtLink`),
-  no value outside the tokens. Sections use shadcn's colour classes (`bg-background`, `text-muted-foreground`,
-  `bg-primary`…), `rounded-(--radius-*)`, `shadow-(--shadow-*)` and container variants (`@3xl:`), never
-  viewport ones (`md:`), never `dark:`.
-- A section keeps what the workshop reads: `data-kb-block` and `data-kb-type` on its root (through
-  `KbSection`), `data-kb-field` on each element that shows a field, `data-kb-item` on each entry of a list.
-  A missing field renders nothing; the title is `h1` only in the block `KbPage` designates (`useHeading()`).
-- A block the block library does not have is a `custom` block, shown by `KbCustom` with its description. To build it:
-  write its component in `app/components/blocks/sections/` on the model of the others (wrapped in `KbSection`,
-  same markers), then register it under its type in the `SECTIONS` map of `KbPage.vue` and give the block that
-  type in the page document.
-- More shadcn-vue primitives: `npx shadcn-vue@latest add <name>` (`components.json` points to the library's `ui/`),
-  then rewrite the generated imports as relative ones and drop `dark:` classes. Icons named in a page document
-  come from the allowlist of `blocks/lib/icons.ts`.
+- `app/components/ui/` holds shadcn-vue primitives (button, input, label, table…), styled by shadcn's colour
+  classes (`bg-primary`, `text-muted-foreground`…) that `app/assets/css/tailwind.css` maps onto the design
+  tokens. Import them from their folder (`import { Button } from '~/components/ui/button'`); add one with
+  `npx shadcn-vue@latest add <name>` and drop its `dark:` classes. Write everything else in Tailwind classes
+  that read the tokens, never a value outside them.
 - Kanboto loads one script on every page, `kanboto.js`, through `server/plugins/kanboto.ts` (when
-  `NUXT_PUBLIC_KANBOTO_URL` is set): the inspector of its page workshop when the page is framed, the audience
+  `NUXT_PUBLIC_KANBOTO_URL` is set): the inspector of its page review when the page is framed, the audience
   measurement otherwise. Keep the plugin, and never set a `Content-Security-Policy` that would block scripts
   from that address. The framing headers are set by the platform, in front of the site: never set
   `X-Frame-Options` or `frame-ancestors`.
@@ -179,10 +140,6 @@ Rules in priority order: when two conflict, the first one wins.
   their own. Add no analytics tool, no tracking code and no cookie banner for it. The legal pages announce it,
   with the words and the link to Kanboto that the page content gives: keep both, never write that the site
   measures nothing.
-- Clicks are counted per link. A link or a button rendered by a block is identified on its own (its block and
-  its field): nothing to add. One you write yourself, outside the blocks, needs a `data-kb-track`, unique in its
-  page: a short kebab-case name that says what the visitor is after, not what the label reads (`contact`, not
-  `ecrire-a-nous`). It keeps the count through a rewording or a redesign, so never rename one that has shipped.
 - The application's name comes from `NUXT_PUBLIC_APP_NAME` (`runtimeConfig.public.appName`), shown on the home
   page and as the page title. When scaffolding a project from this starter, set its default in
   `nuxt.config.ts` and its value in `.env.example` to the project's name.

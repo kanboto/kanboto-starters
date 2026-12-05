@@ -1,6 +1,5 @@
-/* Tailwind and the block library. The theme is shadcn's standard indirection: `bg-primary` reads `--primary`,
-   which the block library (`components/blocks/blocks.css`) sets from the design tokens under `.kb-root`. No value is written
-   here: `assets/design/tokens.css` stays the only place that holds one. */
+/* Tailwind, with shadcn-vue's standard indirection: `bg-primary` reads `--primary`, which is set below from the
+   design tokens. No value is written here: `assets/design/tokens.css` stays the only place that holds one. */
 @import "tailwindcss";
 
 /* Fonts come from the tokens too: without this, Tailwind's own stacks would reach the page and the font
@@ -35,4 +34,50 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/* shadcn-vue's base variables, read from the design tokens (`--color-*`, `--radius-*`…), never redefined. */
+@layer base {
+  :root {
+    --background: var(--color-bg);
+    --foreground: var(--color-text);
+    --card: var(--color-surface);
+    --card-foreground: var(--color-text);
+    --popover: var(--color-bg);
+    --popover-foreground: var(--color-text);
+    --primary: var(--color-action);
+    --primary-foreground: var(--color-action-text);
+    --secondary: var(--color-surface);
+    --secondary-foreground: var(--color-text);
+    --muted: var(--color-surface);
+    --muted-foreground: var(--color-muted);
+    --accent: var(--color-surface);
+    --accent-foreground: var(--color-text);
+    --destructive: var(--color-danger);
+    --border: var(--color-border);
+    --input: var(--color-border);
+    --ring: var(--color-focus);
+    /* `rounded-md` is `calc(var(--radius) - 2px)`: it lands on the token. */
+    --radius: calc(var(--radius-md) + 2px);
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--border);
+  }
+
+  :where(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  :where(p, li, dd, blockquote, figcaption) {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
 }
