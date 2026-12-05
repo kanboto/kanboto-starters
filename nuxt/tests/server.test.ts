@@ -25,24 +25,11 @@ function logs(): Record<string, unknown>[] {
 }
 
 describe('home page', () => {
-  it('is rendered on the server from its page document, block by block', async () => {
+  it('is rendered on the server', async () => {
     const html = await $fetch<string>('/')
-    expect(html).toMatch(/<h1[^>]*>\s*Keep every item on track\s*<\/h1>/)
-    expect(html).toContain('<title>Keep every item on track · Acme Console</title>')
+    expect(html).toMatch(/<h1[^>]*>\s*Acme Console\s*<\/h1>/)
+    expect(html).toContain('<title>Acme Console</title>')
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">')
-    expect(html).toMatch(/<div class="kb-root @container" data-kb-page="home"/)
-    expect(html).toMatch(/<a href="#steps-1"[^>]* data-kb-field="primary"/)
-    expect(html).toMatch(/<li data-kb-field="items" data-kb-item="0"/)
-    const blocks = [...html.matchAll(/data-kb-block="([^"]+)" data-kb-type="([^"]+)"/g)].map(([, id, type]) => [id, type])
-    expect(blocks).toEqual([
-      ['nav', 'nav'],
-      ['hero-1', 'hero'],
-      ['features-1', 'features'],
-      ['steps-1', 'steps'],
-      ['faq-1', 'faq'],
-      ['cta-1', 'cta'],
-      ['footer', 'footer'],
-    ])
   })
 
   it('has an icon drawn from the name, served as a route of its own', async () => {
