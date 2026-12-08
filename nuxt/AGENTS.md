@@ -75,12 +75,17 @@ Rules in priority order: when two conflict, the first one wins.
   names are fixed by Kanboto: a value that is missing is added to `tokens.css` and `tokens.json` together.
 - `tokens.css` and `tokens.json` hold the same values: `tokens.json` feeds the fonts (fetched at build time
   from Google Fonts, never at runtime) and the share image. When `.kanboto/design/` holds the project's visual
-  direction, its `tokens.css`, `tokens.json` and charter prevail over them.
+  direction, its `DESIGN.md` (tokens first, then how to use them), `tokens.css` and `tokens.json` prevail over
+  them.
 - Every public page has a share image (`og:image`, 1200×630) drawn by `app/components/OgImage/` from its title
   and description; a page changes them with `defineOgImage()`. The template uses token values only.
 
 ### Pages
 
+- In a Kanboto run, `.kanboto/PRODUCT.md` says who the product is for, what it does and why, and what it
+  refuses to be; `.kanboto/design/<frontend>/MARKETING.md` gives the pages, the journeys and the copy of each
+  page, to be used as written; `.kanboto/design/<frontend>/DESIGN.md` gives the visual direction. They prevail
+  over any generic taste.
 - The note of a page's ticket (`.kanboto/pages/<slug>.md`) gives its goal, its written content and, once it is
   online, the remarks to address.
 - `app/components/ui/` holds the shadcn-vue primitives (button, input, dialog…) in the colours of the design
