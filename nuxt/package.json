@@ -21,7 +21,7 @@
     "@nuxtjs/robots": "^7.3.1",
     "@nuxtjs/sitemap": "^9.4.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@takumi-rs/core": "^2.24.1",
+    "@takumi-rs/core": "^2.24.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "nuxt": "^4.7.1",
