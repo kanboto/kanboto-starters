@@ -359,7 +359,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.169.1"
+version = "0.170.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -370,9 +370,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/de/0b/2233c6688697f55de2e1f2db264b63b2e04b0f7674e58a0712681f1f307f/fastapi-0.169.1.tar.gz", hash = "sha256:2c3bdf812f96a5c4da374312e888acf53616422f1bd37245ad012d8fd8fb1538", size = 579435, upload-time = "2026-12-27T20:44:35.324Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/66/59b0c868f11b4e0834aacd158c1657dbad58b61a5775589c2cb654c0b6b0/fastapi-0.170.2.tar.gz", hash = "sha256:fc899877963fd03556655e6cd7b470f232911b9d156c00c4cfed686858d58efa", size = 582264, upload-time = "2026-12-29T10:58:14.437Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/44/56f322228e3be06180d3576bb4fed44d6c0568aab628181b5cf58c209a5e/fastapi-0.169.1-py3-none-any.whl", hash = "sha256:36fc8b54417050d6f22dda732c604764e0a433130430019cca8b9ade5ebca995", size = 169905, upload-time = "2026-12-27T20:44:33.678Z" },
+    { url = "https://files.pythonhosted.org/packages/39/d4/8749b77b3432664d5b96e0104522d9dfa126babd569df5ed5f0ae001a0ac/fastapi-0.170.2-py3-none-any.whl", hash = "sha256:2ca4cbef1a1bcc0a948802a65b713d07edd2bc47c47fcca001cc8b7926738b15", size = 170436, upload-time = "2026-12-29T10:58:13Z" },
 ]
 
 [[package]]
@@ -1572,11 +1572,11 @@ wheels = [
 
 [[package]]
 name = "types-pyyaml"
-version = "6.0.12.20261226"
+version = "6.0.12.20261229"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ce/c7/6e1cda39a53d77b01199ff9d452847e16fe97783fa7ed6ab123803e482ff/types_pyyaml-6.0.12.20261226.tar.gz", hash = "sha256:bc72ae110960900c6538e9c1e734d8a79f322479984ed85a1dbd4e0198da20b1", size = 19596, upload-time = "2026-12-26T07:55:49.888Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8d/fa/8fc5e1e62199766c0f8adb36989f709061564b1b882ba3fe7153d46ac3ec/types_pyyaml-6.0.12.20261229.tar.gz", hash = "sha256:2b66296b12c4d482ef45177a6a3011bc6e2fb75b44cca14e772ceb39a669ffb4", size = 20001, upload-time = "2026-12-29T08:54:32.136Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e2/8c/26e67abaa05f50c0c69504cbc78450a9d0ac9421959c62bd2c2fcf206f5f/types_pyyaml-6.0.12.20261226-py3-none-any.whl", hash = "sha256:2d7464f60c2ebd63502e8498f3d5dd04c5eb36b22bf2610855ca9a73ed5809c3", size = 21583, upload-time = "2026-12-26T07:55:49.089Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/cd/a01a1b9e5fa0224127155b005f926c0742e4eb46b240fa1a38f0f831800c/types_pyyaml-6.0.12.20261229-py3-none-any.whl", hash = "sha256:2e12e227d5c8715aaa9347c150ea0605b04fbb86d136167cdd54341acc690a6f", size = 21604, upload-time = "2026-12-29T08:54:31.402Z" },
 ]
 
 [[package]]
